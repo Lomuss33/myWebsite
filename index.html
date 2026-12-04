@@ -153,6 +153,26 @@
         </script>
 
 
+        <!-- Apply the saved theme before the first paint, so the loading cover
+             (and the moment before it) never flashes the wrong palette.
+             ThemeProvider takes over once the app has loaded. -->
+        <script>
+            (function () {
+                var theme = "dark"
+                try {
+                    var preferences = JSON.parse(localStorage.getItem("storage-preferences") || "{}")
+                    if(preferences && preferences.preferredTheme === "light") theme = "light"
+                } catch (error) {}
+                var root = document.documentElement
+                root.setAttribute("data-theme", theme)
+                if(theme === "light") {
+                    var themeColor = document.querySelector('meta[name="theme-color"]')
+                    if(themeColor) themeColor.setAttribute("content", "#f4f7fb")
+                }
+            })()
+        </script>
+        <style>html,body{background-color:#090909}html[data-theme=light],html[data-theme=light] body{background-color:#f4f7fb}</style>
+
         <link rel="icon" type="image/svg+xml" href="/images/svg/fav.svg" />
         <link rel="apple-touch-icon" href="/images/svg/fav.svg" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -173,18 +193,18 @@
             }
             plausible.init()
         </script>
-      <script type="module" crossorigin src="/assets/index-DW3MVuzS.js"></script>
+      <script type="module" crossorigin src="/assets/index-BpH0QaR4.js"></script>
       <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-WkwZ5CU-.js">
       <link rel="modulepreload" crossorigin href="/assets/swiper-BGeAR2Wo.js">
       <link rel="modulepreload" crossorigin href="/assets/react-vendor-CnVM_A7W.js">
-      <link rel="modulepreload" crossorigin href="/assets/LanguageProvider-BJJz-G_A.js">
-      <link rel="modulepreload" crossorigin href="/assets/ViewportProvider-BO1zmQ6n.js">
+      <link rel="modulepreload" crossorigin href="/assets/LanguageProvider-BudhAOZc.js">
+      <link rel="modulepreload" crossorigin href="/assets/ViewportProvider-BnfTFUs5.js">
       <link rel="modulepreload" crossorigin href="/assets/bootstrap-BeuAg0ua.js">
-      <link rel="modulepreload" crossorigin href="/assets/ModalWrapper-C28cPssE.js">
+      <link rel="modulepreload" crossorigin href="/assets/ModalWrapper-tHCqmnEB.js">
       <link rel="modulepreload" crossorigin href="/assets/StandardButton-oBnUQ-1z.js">
       <link rel="modulepreload" crossorigin href="/assets/preload-helper-B1P13AFO.js">
-      <link rel="modulepreload" crossorigin href="/assets/FeedbacksProvider-XiaV1SPY.js">
-      <link rel="modulepreload" crossorigin href="/assets/ThemeProvider-DPS26khH.js">
+      <link rel="modulepreload" crossorigin href="/assets/FeedbacksProvider-DjcyIQtx.js">
+      <link rel="modulepreload" crossorigin href="/assets/ThemeProvider-Ryzkgfqy.js">
       <link rel="modulepreload" crossorigin href="/assets/LocationProvider-BdoQ2OzG.js">
       <link rel="modulepreload" crossorigin href="/assets/vendor-Doqm_rP2.js">
       <link rel="stylesheet" crossorigin href="/assets/swiper-DZRUSE2g.css">
@@ -192,10 +212,10 @@
       <link rel="stylesheet" crossorigin href="/assets/StandardButton-Z9GsTQ9T.css">
       <link rel="stylesheet" crossorigin href="/assets/FeedbacksProvider-DBnI4ygP.css">
       <link rel="stylesheet" crossorigin href="/assets/vendor-Ds4Udj8m.css">
-      <link rel="stylesheet" crossorigin href="/assets/index-vt1XC_mP.css">
+      <link rel="stylesheet" crossorigin href="/assets/index-OtPoFvyO.css">
       <link rel="stylesheet" crossorigin href="/assets/icons-CNLeQuok.css">
     </head>
-    <body style="background-color: #090909">
+    <body>
         <div id="root"></div>
         <noscript>This portfolio requires JavaScript enabled to render its content.</noscript>
         <section class="machine-cv machine-cv-sr-only" aria-label="Machine-readable curriculum vitae for Lovro Musić" lang="en">

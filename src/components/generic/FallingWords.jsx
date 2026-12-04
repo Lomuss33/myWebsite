@@ -2,6 +2,8 @@ import "./FallingWords.scss"
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react"
 import Matter from "matter-js"
 
+// Long enough for the initial fall to land before an off-screen stage pauses.
+const OFFSCREEN_PAUSE_AFTER_MS = 6000
 const DEFAULT_HIGHLIGHT_PREFIXES = ["\"30under30\"", "CTO", "Mythrill"]
 const COLLISION_CATEGORIES = {
     walls: 0x0002,
@@ -373,7 +375,34 @@ function FallingWords({
         let lastTime = performance.now()
         let accumulator = 0
         let lastRenderedSelectedIndex = null
+        // The stage usually sits below the fold. After the initial fall has had
+        // time to land, stop simulating while it is off screen; it resumes from
+        // the same state when it returns. Words are never paused mid-drag or
+        // while one is selected.
+        const startTime = performance.now()
+        let isStageVisible = true
+        const isIdleOffscreen = time => !isStageVisible &&
+            time - startTime > OFFSCREEN_PAUSE_AFTER_MS &&
+            dragStateRef.current.index == null &&
+            selectedIndexRef.current === null
+        const resumeFromOffscreen = () => {
+            if(rafRef.current || engineRef.current !== engine) return
+            lastTime = performance.now()
+            accumulator = 0
+            rafRef.current = requestAnimationFrame(tick)
+        }
+        const stageObserver = typeof IntersectionObserver === "undefined" ? null :
+            new IntersectionObserver(entries => {
+                isStageVisible = entries.at(-1).isIntersecting
+                if(isStageVisible) resumeFromOffscreen()
+            }, {rootMargin: "200px 0px"})
+        stageObserver?.observe(container)
         const tick = (time) => {
+            if(isIdleOffscreen(time)) {
+                rafRef.current = null
+                return
+            }
+
             if(document.hidden) {
                 lastTime = time
                 accumulator = 0
@@ -432,6 +461,13 @@ function FallingWords({
                     const y = body.position.y
                     const isSelected = activeSelectedIndex === i
                     const scale = isSelected ? 1.25 : 1
+                    // Resting words drift by invisible fractions of a pixel. Skipping
+                    // those writes spares style and layer updates for the whole pile.
+                    const rendered = entry.rendered
+                    if(rendered && rendered.scale === scale &&
+                        Math.abs(rendered.x - x) < 0.01 && Math.abs(rendered.y - y) < 0.01 &&
+                        Math.abs(rendered.angle - body.angle) < 0.0002) continue
+                    entry.rendered = {x, y, angle: body.angle, scale}
                     el.style.transform = `translate3d(${x}px, ${y}px, 0) translate3d(-50%, -50%, 0) rotate(${body.angle}rad) scale(${scale})`
                 }
                 lastRenderedSelectedIndex = activeSelectedIndex
@@ -444,6 +480,7 @@ function FallingWords({
         setIsReady(true)
 
         cleanupRef.current = () => {
+            stageObserver?.disconnect()
             if(rafRef.current) cancelAnimationFrame(rafRef.current)
             rafRef.current = null
             try {

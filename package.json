@@ -16,6 +16,7 @@
         "resume:clear": "node npm/npm-resume-clear.js",
         "validate:i18n": "node npm/validate-i18n-text.js",
         "validate:docs": "node npm/validate-docs.js",
+        "perf:fps": "node npm/fps-check.js",
         "test:layout": "node --test npm/responsive-layout.test.js",
         "test:startup-guide": "node --test npm/startup-guide.test.js",
         "test:stickers": "node --test npm/project-stickers.test.js",

@@ -310,7 +310,7 @@ div.startup-guide-overlay {
 }
 
 // First-load intro boost: a full-strength copy of the veil stacked on top.
-// It starts opaque under the loading cover (data-intro) and fades out over 3 s
+// It starts opaque under the loading cover (data-intro) and fades out over 2 s
 // once the cover has gone, easing the combined veil from opaque to normal.
 // Only its opacity animates, so the compositor runs it however busy the page is.
 div.startup-guide-overlay::after {
@@ -327,7 +327,7 @@ div.startup-guide-overlay::after {
             rgb(var(--startup-guide-veil-rgb)) calc(var(--spotlight-radius) + 74px)
         );
     opacity: 0;
-    transition: opacity 3s cubic-bezier(0.45, 0, 0.55, 1);
+    transition: opacity 2s cubic-bezier(0.45, 0, 0.55, 1);
     will-change: opacity;
 }
 

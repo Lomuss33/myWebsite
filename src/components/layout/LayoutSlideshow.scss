@@ -3,13 +3,6 @@
 
 div.layout-slideshow {
     --section-transition-duration: 560ms;
-    --adjacent-button-size: 48px;
-    --adjacent-button-hit-width: 52px;
-    --adjacent-button-hit-height: 116px;
-    --adjacent-button-rail-width: 7px;
-    --adjacent-button-rail-height: 66px;
-    --adjacent-button-edge-offset: 0px;
-    --adjacent-button-outside-shift: 0px;
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -34,54 +27,6 @@ div.layout-slideshow {
         overflow-x: clip;
     }
 
-    @media (min-width: 1200px) and (min-height: 620px) {
-        --adjacent-button-outside-shift: 58px;
-        --adjacent-button-hit-width: calc(var(--adjacent-button-outside-shift) + var(--adjacent-button-size) + 12px);
-    }
-
-    @media (min-width: 1680px) {
-        --adjacent-button-outside-shift: 66px;
-        --adjacent-button-hit-width: calc(var(--adjacent-button-outside-shift) + var(--adjacent-button-size) + 16px);
-    }
-}
-
-div.layout-slideshow-adjacent-controls {
-    --adjacent-button-size: clamp(44px, 7.5svh, 64px);
-    --adjacent-button-hit-width: clamp(52px, 8.5svh, 72px);
-    --adjacent-button-hit-height: clamp(86px, 15svh, 132px);
-    --adjacent-button-rail-width: 7px;
-    --adjacent-button-rail-height: 66px;
-    --adjacent-button-outside-shift: 0px;
-
-    position: fixed;
-    inset: 0;
-    z-index: calc(#{$z-index-pop-over} + 10);
-    overflow: visible;
-    opacity: var(--adjacent-control-opacity, 0);
-    pointer-events: none;
-    transition: opacity 160ms ease;
-
-    @include layout-mobile {
-        display: none;
-    }
-
-    @media (min-width: 768px) and (max-width: 1199.98px) {
-        --adjacent-button-size: clamp(42px, 7.5svh, 52px);
-        --adjacent-button-hit-width: clamp(48px, 8.5svh, 60px);
-        --adjacent-button-hit-height: clamp(78px, 15svh, 104px);
-        --adjacent-button-rail-width: 5px;
-        --adjacent-button-rail-height: 46px;
-    }
-
-    @media (min-width: 1200px) and (min-height: 620px) {
-        --adjacent-button-outside-shift: 58px;
-        --adjacent-button-hit-width: calc(var(--adjacent-button-outside-shift) + var(--adjacent-button-size) + 12px);
-    }
-
-    @media (min-width: 1680px) {
-        --adjacent-button-outside-shift: 66px;
-        --adjacent-button-hit-width: calc(var(--adjacent-button-outside-shift) + var(--adjacent-button-size) + 16px);
-    }
 }
 
 div.layout-slideshow-transitioning {
@@ -183,693 +128,326 @@ div.layout-slideshow-paper-sheet-revealing {
     }
 }
 
+// ------------------------------------------------------------------
+// Previous/next section edge tabs (desktop).
+// Geometry comes from useAdjacentControlGeometry in LayoutSlideshow.jsx:
+// --adjacent-control-center-y and --adjacent-control-{previous,next}-x.
+// Placement keeps them out of the way: outside the page when the gutter has
+// room, otherwise hugging the sidebar/screen boundary. Rest: a thin sliver on
+// that edge. Hover/focus: it opens into a tab with a chevron and a card slides
+// out with the destination. Arrow keys pulse the matching tab.
+// ------------------------------------------------------------------
+div.layout-slideshow-adjacent-controls {
+    --adjacent-tab-width: 30px;
+    --adjacent-sliver-width: 5px;
+    --adjacent-handle-height: clamp(76px, 12svh, 104px);
+    --adjacent-accent: var(--theme-primary);
+    --adjacent-ink: var(--theme-texts);
+    --adjacent-surface: color-mix(in srgb, var(--theme-card-background) 82%, transparent);
+    --adjacent-surface-strong: color-mix(in srgb, var(--theme-card-background) 94%, transparent);
+    --adjacent-border: color-mix(in srgb, var(--theme-texts) 14%, transparent);
+    --adjacent-border-hot: color-mix(in srgb, var(--adjacent-accent) 60%, transparent);
+    --adjacent-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: fixed;
+    inset: 0;
+    z-index: calc(#{$z-index-pop-over} + 10);
+    overflow: visible;
+    opacity: var(--adjacent-control-opacity, 0);
+    pointer-events: none;
+    transition: opacity 200ms ease;
+
+    @include layout-mobile {
+        display: none;
+    }
+}
+
 button.layout-slideshow-adjacent-button {
-    --adjacent-button-open-shift-x: 0px;
-    --adjacent-button-panel-scale: 1;
-    --adjacent-button-panel-closed-rotate-y: 84deg;
-    --adjacent-button-panel-rotate-y: var(--adjacent-button-panel-closed-rotate-y);
-    --adjacent-button-panel-opacity: 1;
-    --adjacent-button-panel-glow-opacity: 0.18;
-    --adjacent-button-icon-opacity: 1;
-    --adjacent-button-icon-default-opacity: 1;
-    --adjacent-button-icon-target-opacity: 0;
-    --adjacent-button-rail-opacity: 0.66;
-    --adjacent-button-rail-scale-y: 1;
-    --adjacent-button-rail-core:
-        color-mix(in srgb, var(--theme-card-background) 72%, transparent);
-    --adjacent-button-rail-border:
-        color-mix(in srgb, var(--theme-standard-borders-accent) 62%, transparent);
-    --adjacent-button-surface:
-        color-mix(in srgb, var(--theme-card-background) 88%, transparent);
-    --adjacent-button-surface-hot:
-        color-mix(in srgb, var(--theme-card-background) 70%, var(--theme-primary) 30%);
-    --adjacent-button-glow:
-        color-mix(in srgb, var(--theme-primary) 38%, transparent);
-    --adjacent-button-ink: var(--theme-texts);
 
     position: absolute;
-    top: 50%;
-    z-index: calc(#{$z-index-pop-over} - 20);
-    display: block;
-    width: var(--adjacent-button-hit-width);
-    min-width: var(--adjacent-button-hit-width);
-    max-width: var(--adjacent-button-hit-width);
-    height: var(--adjacent-button-hit-height);
-    min-height: var(--adjacent-button-hit-height);
+    top: calc(var(--adjacent-control-center-y) - var(--adjacent-handle-height) / 2);
+    width: var(--adjacent-tab-width);
+    height: var(--adjacent-handle-height);
     padding: 0;
-    margin-top: calc(var(--adjacent-button-hit-height) / -2);
     border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--adjacent-button-ink);
+    background: none;
+    color: var(--adjacent-ink);
+    cursor: pointer;
     outline: none;
-    overflow: visible;
-    transform: translate3d(0, 0, 0);
-    transition: opacity 160ms ease;
-    touch-action: manipulation;
     pointer-events: auto;
-    perspective: 420px;
-    perspective-origin: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 
-    span {
-        pointer-events: none;
-    }
-
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled),
-    &.layout-slideshow-adjacent-button-open:not(:disabled) {
-        --adjacent-button-panel-scale: 1.3;
-        --adjacent-button-panel-rotate-y: 0deg;
-        --adjacent-button-panel-opacity: 1;
-        --adjacent-button-panel-glow-opacity: 0.78;
-        --adjacent-button-icon-default-opacity: 0;
-        --adjacent-button-icon-target-opacity: 1;
-        --adjacent-button-rail-opacity: 1;
-        --adjacent-button-rail-scale-y: 0.7;
-    }
-
-    &:focus-visible:not(:disabled) {
-        .layout-slideshow-adjacent-panel-ring {
-            box-shadow:
-                0 0 0 3px color-mix(in srgb, var(--theme-primary) 34%, transparent),
-                inset 0 0 0 1px color-mix(in srgb, white 14%, transparent);
-        }
-    }
-
-    &:active:not(:disabled) {
-        .layout-slideshow-adjacent-panel-coin {
-            width: calc(var(--adjacent-button-size) * 1.22);
-            height: calc(var(--adjacent-button-size) * 1.22);
-        }
+    // A wider, invisible hit area so the slim tab is easy to reach.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -14px -10px;
     }
 
     &:disabled {
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    @include layout-mobile {
-        --adjacent-button-size: 42px;
-        --adjacent-button-hit-width: 48px;
-        --adjacent-button-hit-height: 90px;
-        --adjacent-button-rail-width: 6px;
-        --adjacent-button-rail-height: 48px;
-        --adjacent-button-outside-shift: 0px;
-        --adjacent-button-hit-width: 48px;
-
-        top: auto;
-        bottom: calc(var(--mobile-nav-tabs-total-height, var(--nav-tabs-height)) + 10px);
-        margin-top: 0;
-    }
-
-    @include layout-desktop {
-        position: fixed;
-        top: calc(var(--adjacent-control-center-y) - (var(--adjacent-button-hit-height) / 2));
-        margin-top: 0;
+        cursor: default;
+        opacity: 0.32;
     }
 }
 
-span.layout-slideshow-adjacent-hitfield {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-}
-
-span.layout-slideshow-adjacent-rail,
-span.layout-slideshow-adjacent-panel {
-    position: absolute;
-    top: 50%;
-}
-
-span.layout-slideshow-adjacent-rail {
-    width: var(--adjacent-button-rail-width);
-    height: var(--adjacent-button-rail-height);
-    opacity: var(--adjacent-button-rail-opacity);
-    transform: translate3d(0, -50%, 0) scaleY(var(--adjacent-button-rail-scale-y));
-    transform-origin: center;
-    transition:
-        opacity 180ms ease,
-        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-
-    &::before,
-    &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-    }
-
-    &::before {
-        border: 1px solid var(--adjacent-button-rail-border);
-        background:
-            linear-gradient(180deg, color-mix(in srgb, white 10%, transparent), transparent 44%),
-            var(--adjacent-button-rail-core);
-        box-shadow:
-            0 8px 18px rgba(0, 0, 0, 0.18),
-            inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
-        backdrop-filter: blur(12px);
-    }
-
-    &::after {
-        background: linear-gradient(180deg, transparent 0%, var(--adjacent-button-glow) 42%, transparent 100%);
-        opacity: 0.24;
-        animation: layout-slideshow-adjacent-rail-pulse 2.8s ease-in-out infinite;
-    }
-}
-
-span.layout-slideshow-adjacent-rail-core,
-span.layout-slideshow-adjacent-rail-light {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-}
-
-span.layout-slideshow-adjacent-rail-light {
-    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, white 48%, transparent) 48%, transparent 100%);
-    opacity: 0.22;
-    transform: translateY(-18%);
-}
-
-span.layout-slideshow-adjacent-panel {
-    width: var(--adjacent-button-size);
-    height: var(--adjacent-button-size);
-    opacity: var(--adjacent-button-panel-opacity);
-    transform: translate3d(0, -50%, 0);
-    transform-origin: center center;
-    transition: opacity 120ms ease;
-}
-
-span.layout-slideshow-adjacent-panel-coin {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--adjacent-button-rail-width);
-    height: var(--adjacent-button-rail-height);
-    border-radius: 999px;
-    transform: translate3d(-50%, -50%, 0);
-    transform-origin: center center;
-    backface-visibility: hidden;
-    overflow: visible;
-    will-change: width, height;
-    transition:
-        width 420ms cubic-bezier(0.18, 1.22, 0.24, 1),
-        height 420ms cubic-bezier(0.18, 1.22, 0.24, 1);
-}
-
-span.layout-slideshow-adjacent-panel-coin,
-span.layout-slideshow-adjacent-panel-shadow,
-span.layout-slideshow-adjacent-panel-back,
-span.layout-slideshow-adjacent-panel-ring,
-span.layout-slideshow-adjacent-panel-sweep,
-span.layout-slideshow-adjacent-panel-inner,
-span.layout-slideshow-adjacent-target-mark {
-    position: absolute;
-    border-radius: 999px;
-    backface-visibility: hidden;
-}
-
-span.layout-slideshow-adjacent-panel-shadow {
-    inset: -12px;
-    background:
-        radial-gradient(circle, var(--adjacent-button-glow) 0%, transparent 62%);
-    filter: blur(14px);
-    opacity: var(--adjacent-button-panel-glow-opacity);
-    transform: translateZ(-3px);
-    transition: opacity 220ms ease;
-}
-
-span.layout-slideshow-adjacent-panel-back {
-    inset: 0;
-    border: 1px solid color-mix(in srgb, var(--theme-standard-borders-accent) 70%, transparent);
-    background:
-        radial-gradient(circle at 32% 22%, color-mix(in srgb, white 18%, transparent) 0%, transparent 30%),
-        linear-gradient(145deg, var(--adjacent-button-surface-hot) 0%, var(--adjacent-button-surface) 100%);
-    box-shadow:
-        0 18px 34px rgba(0, 0, 0, 0.26),
-        inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
-        inset 0 -10px 22px color-mix(in srgb, black 14%, transparent);
-    backdrop-filter: blur(16px) saturate(1.2);
-    transform: translateZ(0);
-}
-
-span.layout-slideshow-adjacent-panel-ring {
-    inset: 5px;
-    border: 1px solid color-mix(in srgb, var(--theme-primary) 54%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, white 10%, transparent);
-    opacity: 0.78;
-    transform: translateZ(2px);
-}
-
-span.layout-slideshow-adjacent-panel-sweep {
-    inset: 1px;
-    overflow: hidden;
-    opacity: 0.58;
-    transform: translateZ(3px);
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: -30%;
-        bottom: -30%;
-        width: 34%;
-        background: linear-gradient(90deg, transparent, color-mix(in srgb, white 44%, transparent), transparent);
-        transform: translateX(-160%) rotate(18deg);
-        animation: layout-slideshow-adjacent-sweep 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-}
-
-span.layout-slideshow-adjacent-panel-inner {
-    inset: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: currentColor;
-    background: color-mix(in srgb, var(--theme-card-background) 58%, transparent);
-    box-shadow:
-        inset 0 1px 0 color-mix(in srgb, white 16%, transparent),
-        inset 0 -7px 14px color-mix(in srgb, black 14%, transparent);
-    transform: translateZ(4px);
-
-    i {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        inset: 0;
-        font-size: 1rem;
-        line-height: 1;
-        opacity: var(--adjacent-button-icon-default-opacity);
-        transform: scale(0.88);
-        transition:
-            opacity 160ms ease,
-            transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-}
-
-button.layout-slideshow-adjacent-button:hover:not(:disabled),
-button.layout-slideshow-adjacent-button:focus-visible:not(:disabled),
-button.layout-slideshow-adjacent-button-open:not(:disabled) {
-    span.layout-slideshow-adjacent-panel-icon-default {
-        opacity: 0;
-        transform: scale(0.82);
-    }
-
-    span.layout-slideshow-adjacent-panel-icon-target {
-        opacity: var(--adjacent-button-icon-target-opacity);
-        transform: scale(1);
-    }
-
-    span.layout-slideshow-adjacent-panel-icon-default,
-    span.layout-slideshow-adjacent-panel-icon-target {
-        z-index: 1;
-    }
-}
-
-button.layout-slideshow-adjacent-button-previous:not(:hover):not(:focus-visible):not(.layout-slideshow-adjacent-button-open) {
-    span.layout-slideshow-adjacent-panel-icon-default {
-        transform: translateX(3px) scale(0.88);
-    }
+// The keyboard pulse stays visible although navigation disables the tab.
+button.layout-slideshow-adjacent-button-pulse:disabled {
+    opacity: 1;
 }
 
 button.layout-slideshow-adjacent-button-previous {
-    --adjacent-button-panel-closed-rotate-y: -84deg;
-    --adjacent-button-open-shift-x: var(--adjacent-control-previous-open-shift-x, 0px);
-
-    left: calc(var(--adjacent-button-edge-offset) - var(--adjacent-button-outside-shift));
-
-    span.layout-slideshow-adjacent-rail {
-        left: var(--adjacent-button-outside-shift);
-    }
-
-    span.layout-slideshow-adjacent-panel {
-        left: calc(var(--adjacent-button-outside-shift) - var(--adjacent-button-size) / 2);
-    }
-
-    @include layout-desktop {
-        left: calc(var(--adjacent-control-previous-center-x) - (var(--adjacent-button-hit-width) / 2));
-        right: auto;
-
-        span.layout-slideshow-adjacent-rail {
-            left: calc(50% - (var(--adjacent-button-rail-width) / 2));
-        }
-
-        span.layout-slideshow-adjacent-panel {
-            left: calc(50% - (var(--adjacent-button-size) / 2));
-        }
-    }
-}
-
-button.layout-slideshow-adjacent-button-previous.layout-slideshow-adjacent-button-open:not(:disabled) span.layout-slideshow-adjacent-panel,
-button.layout-slideshow-adjacent-button-previous:hover:not(:disabled) span.layout-slideshow-adjacent-panel,
-button.layout-slideshow-adjacent-button-previous:focus-visible:not(:disabled) span.layout-slideshow-adjacent-panel {
-    transform: translate3d(var(--adjacent-button-open-shift-x), -50%, 0);
-}
-
-button.layout-slideshow-adjacent-button-previous.layout-slideshow-adjacent-button-open:not(:disabled) span.layout-slideshow-adjacent-panel-coin,
-button.layout-slideshow-adjacent-button-previous:hover:not(:disabled) span.layout-slideshow-adjacent-panel-coin,
-button.layout-slideshow-adjacent-button-previous:focus-visible:not(:disabled) span.layout-slideshow-adjacent-panel-coin {
-    width: calc(var(--adjacent-button-size) * 1.3);
-    height: calc(var(--adjacent-button-size) * 1.3);
+    left: var(--adjacent-control-previous-x);
 }
 
 button.layout-slideshow-adjacent-button-next {
-    --adjacent-button-panel-closed-rotate-y: 84deg;
-    --adjacent-button-open-shift-x: var(--adjacent-control-next-open-shift-x, 0px);
-
-    right: calc(var(--adjacent-button-edge-offset) - var(--adjacent-button-outside-shift));
-
-    span.layout-slideshow-adjacent-rail {
-        right: var(--adjacent-button-outside-shift);
-    }
-
-    span.layout-slideshow-adjacent-panel {
-        right: calc(var(--adjacent-button-outside-shift) - var(--adjacent-button-size) / 2);
-    }
-
-    @include layout-desktop {
-        right: auto;
-        left: calc(var(--adjacent-control-next-center-x) - (var(--adjacent-button-hit-width) / 2));
-
-        span.layout-slideshow-adjacent-rail {
-            right: auto;
-            left: calc(50% - (var(--adjacent-button-rail-width) / 2));
-        }
-
-        span.layout-slideshow-adjacent-panel {
-            right: auto;
-            left: calc(50% - (var(--adjacent-button-size) / 2));
-        }
-    }
+    left: var(--adjacent-control-next-x);
 }
 
-button.layout-slideshow-adjacent-button-next.layout-slideshow-adjacent-button-open:not(:disabled) span.layout-slideshow-adjacent-panel,
-button.layout-slideshow-adjacent-button-next:hover:not(:disabled) span.layout-slideshow-adjacent-panel,
-button.layout-slideshow-adjacent-button-next:focus-visible:not(:disabled) span.layout-slideshow-adjacent-panel {
-    transform: translate3d(var(--adjacent-button-open-shift-x), -50%, 0);
-}
-
-button.layout-slideshow-adjacent-button-next.layout-slideshow-adjacent-button-open:not(:disabled) span.layout-slideshow-adjacent-panel-coin,
-button.layout-slideshow-adjacent-button-next:hover:not(:disabled) span.layout-slideshow-adjacent-panel-coin,
-button.layout-slideshow-adjacent-button-next:focus-visible:not(:disabled) span.layout-slideshow-adjacent-panel-coin {
-    width: calc(var(--adjacent-button-size) * 1.3);
-    height: calc(var(--adjacent-button-size) * 1.3);
-}
-
-@media (min-width: 768px) and (max-width: 1199.98px) {
-    span.layout-slideshow-adjacent-panel-coin {
-        width: 5px;
-        height: 46px;
-    }
-
-    span.layout-slideshow-adjacent-panel-icon i {
-        width: 16px;
-        height: 16px;
-
-        font-size: 0.5rem;
-    }
-}
-
-// Edge navigation: a stable hit target containing a single coin-flip surface.
-// Keeping position, scale and rotation on separate layers prevents vertical drift.
-div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button {
-    --adjacent-arrow-fill: rgba(41, 123, 135, 0.22);
-    --adjacent-arrow-border: rgba(69, 154, 164, 0.32);
-    --adjacent-arrow-highlight: rgba(221, 255, 252, 0.2);
-    --adjacent-control-ink: #276e78;
-    --adjacent-coin-size: clamp(44px, 7.5svh, 64px);
-    --adjacent-pill-width: clamp(5px, 0.85svh, 8px);
-    --adjacent-pill-height: calc(var(--adjacent-coin-size) * 0.78);
-    --adjacent-pill-gap-x: calc(var(--adjacent-coin-size) * 0.075);
-    --adjacent-pill-upper-angle: -18deg;
-    --adjacent-pill-lower-angle: 18deg;
-    --adjacent-coin-scale: 1;
-    --adjacent-coin-turn: 88deg;
-    --adjacent-face-opacity: 0;
-    --adjacent-chevron-opacity: 0.62;
-    --adjacent-arrow-opacity: 0.68;
-    --adjacent-target-opacity: 0;
-    --adjacent-visual-opacity: 0.55;
-
-    top: calc(var(--adjacent-control-center-y) - (var(--adjacent-button-hit-height) / 2));
-    z-index: calc(#{$z-index-pop-over} + 20);
-    margin: 0;
-    perspective: 700px;
-    perspective-origin: center;
-    color: var(--adjacent-control-ink);
-    opacity: 1;
-    transition: none;
-
-    &:disabled {
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled) {
-        --adjacent-coin-scale: 1.3;
-        --adjacent-coin-turn: 0deg;
-        --adjacent-face-opacity: 1;
-        --adjacent-chevron-opacity: 0;
-        --adjacent-arrow-opacity: 0;
-        --adjacent-target-opacity: 1;
-        --adjacent-visual-opacity: 0.78;
-    }
-
-    &:active:not(:disabled) {
-        --adjacent-coin-scale: 1.22;
-    }
-}
-
-div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button-previous {
-    --adjacent-pill-gap-x: calc(var(--adjacent-coin-size) * -0.075);
-    --adjacent-pill-upper-angle: 18deg;
-    --adjacent-pill-lower-angle: -18deg;
-}
-
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel {
-    top: 50%;
-    width: var(--adjacent-coin-size);
-    height: var(--adjacent-coin-size);
-    opacity: var(--adjacent-visual-opacity);
-    transform: translate3d(0, -50%, 0);
-    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button:hover:not(:disabled) span.layout-slideshow-adjacent-panel,
-div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button:focus-visible:not(:disabled) span.layout-slideshow-adjacent-panel {
-    transform: translate3d(var(--adjacent-button-open-shift-x), -50%, 0);
-}
-
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-rest-arrow {
+span.layout-slideshow-adjacent-handle {
     position: absolute;
-    inset: 0;
-    z-index: 12;
-    opacity: var(--adjacent-arrow-opacity);
-    transform: translateX(calc(-1 * var(--adjacent-pill-gap-x)));
-    transition: opacity 130ms ease;
+    top: 0;
+    bottom: 0;
+    width: var(--adjacent-sliver-width);
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--adjacent-border);
+    background:
+        linear-gradient(180deg, color-mix(in srgb, #fff 7%, transparent), transparent 45%),
+        var(--adjacent-surface);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+    opacity: 0.55;
+    transition:
+        width 280ms var(--adjacent-ease),
+        transform 320ms var(--adjacent-ease),
+        opacity 200ms ease,
+        border-color 200ms ease,
+        box-shadow 260ms ease;
 
-    > span {
+    // Accent strip on the side facing the page: a quiet hint of direction.
+    &::before {
+        content: "";
         position: absolute;
-        left: calc(50% + var(--adjacent-pill-gap-x));
-        width: var(--adjacent-pill-width);
-        height: var(--adjacent-pill-height);
-        border: 1px solid var(--adjacent-arrow-border);
-        border-radius: 999px;
-        background: var(--adjacent-arrow-fill);
-        box-shadow:
-            0 5px 13px rgba(0, 0, 0, 0.13),
-            inset 0 1px 0 var(--adjacent-arrow-highlight);
+        top: 26%;
+        bottom: 26%;
+        width: 2px;
+        border-radius: 2px;
+        background: var(--adjacent-accent);
+        opacity: 0;
+        transition: opacity 200ms ease, transform 320ms var(--adjacent-ease);
     }
 
-    > span:first-child {
-        bottom: 50%;
-        transform: translateX(-50%) rotate(var(--adjacent-pill-upper-angle));
-        transform-origin: 50% 100%;
-    }
-
-    > span:last-child {
-        top: 50%;
-        transform: translateX(-50%) rotate(var(--adjacent-pill-lower-angle));
-        transform-origin: 50% 0;
-    }
-}
-
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-coin {
-    top: 50%;
-    left: 50%;
-    width: var(--adjacent-coin-size);
-    height: var(--adjacent-coin-size);
-    overflow: visible;
-    transform: translate3d(-50%, -50%, 0) rotateY(var(--adjacent-coin-turn)) scale(var(--adjacent-coin-scale));
-    transform-style: preserve-3d;
-    will-change: transform;
-    transition: transform 460ms cubic-bezier(0.2, 0.9, 0.2, 1.15);
-
-    &::before,
+    // Ring used by the keyboard pulse.
     &::after {
         content: "";
         position: absolute;
-        left: calc(50% + var(--adjacent-pill-gap-x));
-        z-index: 8;
-        width: var(--adjacent-pill-width);
-        height: var(--adjacent-pill-height);
-        border: 1px solid var(--adjacent-arrow-border);
-        border-radius: 999px;
-        background: var(--adjacent-arrow-fill);
-        box-shadow:
-            0 5px 13px rgba(0, 0, 0, 0.13),
-            inset 0 1px 0 var(--adjacent-arrow-highlight);
+        inset: -1px;
+        border-radius: inherit;
+        box-shadow: 0 0 0 2px var(--adjacent-accent);
         opacity: 0;
-        transform-origin: 50% 50%;
-        transition: opacity 110ms ease;
-    }
-
-    &::before {
-        bottom: 50%;
-        transform-origin: 50% 100%;
-        transform: translate3d(-50%, 0, 5px) rotateY(calc(-1 * var(--adjacent-coin-turn))) rotateZ(var(--adjacent-pill-upper-angle));
-    }
-
-    &::after {
-        top: 50%;
-        transform-origin: 50% 0;
-        transform: translate3d(-50%, 0, 5px) rotateY(calc(-1 * var(--adjacent-coin-turn))) rotateZ(var(--adjacent-pill-lower-angle));
     }
 }
 
-[data-theme="dark"] div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button {
-    --adjacent-arrow-fill: rgba(45, 212, 191, 0.14);
-    --adjacent-arrow-border: rgba(103, 232, 249, 0.21);
-    --adjacent-arrow-highlight: rgba(204, 251, 241, 0.2);
-    --adjacent-control-ink: #99f6e4;
-    --adjacent-button-glow: rgba(45, 212, 191, 0.3);
-    --adjacent-button-surface-hot: color-mix(in srgb, var(--theme-card-background) 72%, #2dd4bf 28%);
+// The sliver sits on the side touching the page edge (outside) or the
+// sidebar/screen boundary (edge), and opens away from it.
+button.layout-slideshow-adjacent-button-previous.layout-slideshow-adjacent-button-outside,
+button.layout-slideshow-adjacent-button-next.layout-slideshow-adjacent-button-edge {
+    span.layout-slideshow-adjacent-handle { right: 0; }
 }
 
-[data-theme="light"] div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button {
-    --adjacent-arrow-fill: rgba(234, 88, 12, 0.08);
-    --adjacent-arrow-border: rgba(194, 65, 12, 0.17);
-    --adjacent-arrow-highlight: rgba(255, 255, 255, 0.46);
-    --adjacent-control-ink: #9a3412;
-    --adjacent-button-glow: rgba(249, 115, 22, 0.22);
-    --adjacent-button-surface-hot: color-mix(in srgb, var(--theme-card-background) 82%, #f97316 18%);
+button.layout-slideshow-adjacent-button-previous.layout-slideshow-adjacent-button-edge,
+button.layout-slideshow-adjacent-button-next.layout-slideshow-adjacent-button-outside {
+    span.layout-slideshow-adjacent-handle { left: 0; }
 }
 
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-shadow,
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-back,
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-ring,
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-sheen {
-    opacity: var(--adjacent-face-opacity);
-    transition: opacity 140ms ease;
+button.layout-slideshow-adjacent-button-previous span.layout-slideshow-adjacent-handle::before { right: 4px; }
+button.layout-slideshow-adjacent-button-next span.layout-slideshow-adjacent-handle::before { left: 4px; }
+
+i.layout-slideshow-adjacent-chevron {
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--adjacent-ink) 72%, transparent);
+    opacity: 0;
+    transition: color 200ms ease, opacity 160ms ease;
 }
 
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-back {
-    box-shadow:
-        0 14px 30px rgba(0, 0, 0, 0.25),
-        inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
-        inset 0 -9px 18px color-mix(in srgb, black 16%, transparent);
-}
-
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-sheen {
-    inset: 2px;
-    overflow: hidden;
-    background: linear-gradient(125deg, color-mix(in srgb, white 28%, transparent), transparent 42%);
-}
-
-div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-inner {
-    inset: 9px;
-    opacity: 1;
-}
-
-div.layout-slideshow-adjacent-controls i.layout-slideshow-adjacent-panel-icon {
+// Destination card, sliding out from the tab towards the page.
+span.layout-slideshow-adjacent-card {
     position: absolute;
-    inset: 0;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 168px;
+    max-width: min(260px, 32vw);
+    padding: 8px 14px 8px 8px;
+    border-radius: 16px;
+    border: 1px solid var(--adjacent-border-hot);
+    background: var(--adjacent-surface-strong);
+    backdrop-filter: blur(10px) saturate(140%);
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.32),
+        0 0 0 4px color-mix(in srgb, var(--adjacent-accent) 10%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    text-align: left;
+    transition:
+        transform 340ms var(--adjacent-ease),
+        opacity 180ms ease;
+}
+
+button.layout-slideshow-adjacent-button-previous span.layout-slideshow-adjacent-card {
+    left: calc(100% + 10px);
+    transform: translate3d(-10px, -50%, 0) scale(0.96);
+    transform-origin: left center;
+}
+
+button.layout-slideshow-adjacent-button-next span.layout-slideshow-adjacent-card {
+    right: calc(100% + 10px);
+    flex-direction: row-reverse;
+    padding: 8px 8px 8px 14px;
+    text-align: right;
+    transform: translate3d(10px, -50%, 0) scale(0.96);
+    transform-origin: right center;
+}
+
+span.layout-slideshow-adjacent-card-icon {
     display: grid;
     place-items: center;
-    width: auto;
-    height: auto;
-    color: currentColor;
-    font-size: clamp(0.9rem, 2svh, 1.18rem);
-    line-height: 1;
-    transform: none;
-    transition: opacity 150ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--adjacent-accent) 18%, transparent);
+    color: var(--adjacent-accent);
+    font-size: 0.95rem;
 }
 
-div.layout-slideshow-adjacent-controls i.layout-slideshow-adjacent-panel-icon-default {
-    z-index: 10;
-    opacity: var(--adjacent-chevron-opacity);
-    transform: rotateY(calc(-1 * var(--adjacent-coin-turn))) scale(0.92);
+span.layout-slideshow-adjacent-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    line-height: 1.2;
 }
 
-div.layout-slideshow-adjacent-controls i.layout-slideshow-adjacent-panel-icon-target {
-    z-index: 11;
-    opacity: var(--adjacent-target-opacity);
-    transform: scale(calc(0.82 + (var(--adjacent-target-opacity) * 0.18)));
+span.layout-slideshow-adjacent-card-eyebrow {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--adjacent-ink) 58%, transparent);
 }
 
-div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button:focus-visible {
-    outline: none;
+button.layout-slideshow-adjacent-button-next span.layout-slideshow-adjacent-card-eyebrow {
+    justify-content: flex-end;
+}
 
-    span.layout-slideshow-adjacent-panel-ring {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 38%, transparent);
+span.layout-slideshow-adjacent-card-position {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--adjacent-accent) 80%, var(--adjacent-ink));
+}
+
+span.layout-slideshow-adjacent-card-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--adjacent-ink);
+}
+
+// Open: hover, keyboard focus.
+button.layout-slideshow-adjacent-button:not(:disabled):is(:hover, :focus-visible) {
+    span.layout-slideshow-adjacent-handle {
+        width: 100%;
+        opacity: 1;
+        border-color: var(--adjacent-border-hot);
+        box-shadow:
+            0 10px 26px rgba(0, 0, 0, 0.32),
+            0 0 0 4px color-mix(in srgb, var(--adjacent-accent) 14%, transparent),
+            0 0 22px color-mix(in srgb, var(--adjacent-accent) 26%, transparent);
+
+        &::before { opacity: 0.9; }
+    }
+
+    i.layout-slideshow-adjacent-chevron {
+        color: var(--adjacent-accent);
+        opacity: 1;
+        animation: layout-slideshow-adjacent-nudge 1.2s var(--adjacent-ease) infinite;
+    }
+
+    span.layout-slideshow-adjacent-card {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate3d(0, -50%, 0) scale(1);
     }
 }
 
-@media (min-width: 768px) and (max-width: 1199.98px) {
-    div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button {
-        --adjacent-coin-size: clamp(42px, 7.5svh, 52px);
-        --adjacent-pill-width: clamp(4px, 0.78svh, 6px);
-        --adjacent-pill-gap-x: calc(var(--adjacent-coin-size) * 0.07);
-    }
+button.layout-slideshow-adjacent-button-previous i.layout-slideshow-adjacent-chevron { --adjacent-nudge: -3px; }
+button.layout-slideshow-adjacent-button-next i.layout-slideshow-adjacent-chevron { --adjacent-nudge: 3px; }
 
-    div.layout-slideshow-adjacent-controls button.layout-slideshow-adjacent-button-previous {
-        --adjacent-pill-gap-x: calc(var(--adjacent-coin-size) * -0.07);
-    }
+button.layout-slideshow-adjacent-button:focus-visible span.layout-slideshow-adjacent-handle {
+    outline: 2px solid var(--adjacent-accent);
+    outline-offset: 3px;
+}
 
-    div.layout-slideshow-adjacent-controls i.layout-slideshow-adjacent-panel-icon {
-        font-size: clamp(0.82rem, 1.8svh, 1rem);
+button.layout-slideshow-adjacent-button:not(:disabled):active span.layout-slideshow-adjacent-handle {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+}
+
+// Arrow-key feedback: the tab presses in and a ring flashes outwards.
+button.layout-slideshow-adjacent-button-pulse span.layout-slideshow-adjacent-handle {
+    opacity: 1;
+    width: 100%;
+    animation: layout-slideshow-adjacent-press 460ms var(--adjacent-ease) both;
+
+    &::after {
+        animation: layout-slideshow-adjacent-ring 520ms ease-out both;
     }
+}
+
+@keyframes layout-slideshow-adjacent-nudge {
+    0%, 100% { transform: translateX(0); }
+    45%      { transform: translateX(var(--adjacent-nudge, 0)); }
+}
+
+@keyframes layout-slideshow-adjacent-press {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+
+@keyframes layout-slideshow-adjacent-ring {
+    0%   { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.35, 1.18); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel,
-    div.layout-slideshow-adjacent-controls span.layout-slideshow-adjacent-panel-coin,
-    div.layout-slideshow-adjacent-controls i.layout-slideshow-adjacent-panel-icon {
+    span.layout-slideshow-adjacent-handle,
+    span.layout-slideshow-adjacent-card {
         transition-duration: 120ms;
     }
-}
 
-span.layout-slideshow-adjacent-button-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-@keyframes layout-slideshow-adjacent-rail-pulse {
-    0%, 100% {
-        opacity: 0.08;
-        transform: scaleY(0.86);
+    button.layout-slideshow-adjacent-button:not(:disabled):is(:hover, :focus-visible) {
+        i.layout-slideshow-adjacent-chevron { animation: none; }
+        span.layout-slideshow-adjacent-card { transform: translate3d(0, -50%, 0); }
     }
-    48% {
-        opacity: 0.42;
-        transform: scaleY(1);
+
+    button.layout-slideshow-adjacent-button-pulse span.layout-slideshow-adjacent-handle {
+        animation: none;
+
+        &::after { animation: layout-slideshow-adjacent-ring 300ms linear both; }
     }
 }
 
-@keyframes layout-slideshow-adjacent-sweep {
-    0%, 34% {
-        transform: translateX(-180%) rotate(18deg);
-    }
-    72%, 100% {
-        transform: translateX(330%) rotate(18deg);
-    }
-}
 div.layout-slideshow-transition-guide {
     position: absolute;
     inset: 0;

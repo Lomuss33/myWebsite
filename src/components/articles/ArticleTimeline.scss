@@ -875,6 +875,19 @@ article#article-1-section-my-writings {
 
     }
 
+    // Narrow layouts: titles keep clear of the circle on their side (it
+    // reaches avatar-size/2 past the rail). The text sits about 2rem in from
+    // the rail here, so only the title moves.
+    @include content-breakpoint-down(md) {
+        li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-header-title {
+            padding-right: max(0px, calc(var(--avatar-size) / 2 + 0.6rem - 2rem));
+        }
+
+        li.article-timeline-item:nth-child(even) div.article-timeline-item-info-for-timelines-header-title {
+            padding-left: max(0px, calc(var(--avatar-size) / 2 + 0.6rem - 2rem));
+        }
+    }
+
     @include content-breakpoint-up(md) {
         li.article-timeline-item div.article-timeline-item-info-for-timelines-header,
         li.article-timeline-item div.article-timeline-item-info-for-timelines-body {
@@ -885,7 +898,7 @@ article#article-1-section-my-writings {
         li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-header,
         li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-body {
             margin-left: auto !important;
-            margin-right: 0;
+            margin-right: clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem);
         }
 
         li.article-timeline-item:nth-child(even) div.article-timeline-item-info-for-timelines-header,
@@ -896,13 +909,173 @@ article#article-1-section-my-writings {
 
         li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-header-title::after,
         li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-body::before {
-            width: calc(100% + var(--timeline-frame-padding));
+            width: calc(100% + var(--timeline-frame-padding) + clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem));
         }
 
         li.article-timeline-item:nth-child(even) div.article-timeline-item-info-for-timelines-header-title::after,
         li.article-timeline-item:nth-child(even) div.article-timeline-item-info-for-timelines-body::before {
             left: calc(-1 * (var(--timeline-frame-padding) + clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem)));
             width: calc(100% + var(--timeline-frame-padding) + clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem));
+        }
+
+        // Each entry faces its circle. Titles keep clear of the circle (it
+        // reaches avatar-size/2 into the entry from the rail); the metadata and
+        // body below already sit beside it, so only the title is inset.
+        // --writing-text-inset-x mirrors the entry's horizontal frame padding.
+        li.article-timeline-item {
+            --writing-text-inset-x: clamp(1.75rem, 1.35rem + 1.15vw, 2.5rem);
+            --writing-circle-clearance: calc(var(--avatar-size) / 2 + 0.6rem - var(--writing-text-inset-x));
+        }
+
+        li.article-timeline-item:nth-child(odd) div.article-timeline-item-info-for-timelines-header-title {
+            padding-right: max(0px, calc(var(--writing-circle-clearance) - clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem)));
+        }
+
+        li.article-timeline-item:nth-child(even) div.article-timeline-item-info-for-timelines-header-title {
+            padding-left: max(0px, calc(var(--writing-circle-clearance) - clamp(0.5rem, 0.35rem + 0.3vw, 0.72rem)));
+        }
+    }
+}
+
+// Between the sm and md content breakpoints, Writings indents the header and
+// body from the left (ArticleItemInfoForTimelines.scss). Mirror that indent on
+// odd entries so they sit as far from their right-hand rail as even entries
+// sit from theirs. Below sm, the mobile outset rules are already symmetric.
+@container (min-width: 576px) and (max-width: 767.98px) {
+    article#article-1-section-my-writings li.article-timeline-item:nth-child(odd) {
+        div.article-timeline-item-info-for-timelines-header,
+        div.article-timeline-item-info-for-timelines-body {
+            margin-left: 0;
+            margin-right: clamp(0.62rem, 0.42rem + 0.7vw, 1.18rem);
+        }
+
+        // The header is width: 100% and overflows by the indent; on the right
+        // that would undo the mirrored indent, so let it fill what is left.
+        div.article-timeline-item-info-for-timelines-header {
+            width: auto;
+        }
+    }
+
+    // The title and body separator lines reach the entry's vertical rail
+    // across the frame padding and the indent, as they do at other widths.
+    article#article-1-section-my-writings li.article-timeline-item:nth-child(odd) {
+        div.article-timeline-item-info-for-timelines-header-title::after,
+        div.article-timeline-item-info-for-timelines-body::before {
+            --writing-rule-reach: calc(var(--timeline-frame-padding) + clamp(0.62rem, 0.42rem + 0.7vw, 1.18rem));
+            left: 0;
+            width: calc(100% + var(--writing-rule-reach));
+        }
+    }
+
+    article#article-1-section-my-writings li.article-timeline-item:nth-child(even) {
+        div.article-timeline-item-info-for-timelines-header-title::after,
+        div.article-timeline-item-info-for-timelines-body::before {
+            --writing-rule-reach: calc(var(--timeline-frame-padding) + clamp(0.62rem, 0.42rem + 0.7vw, 1.18rem));
+            left: calc(-1 * var(--writing-rule-reach));
+            width: calc(100% + var(--writing-rule-reach));
+        }
+    }
+}
+
+// Circle on the right (odd entries): at every width the whole entry is
+// right-aligned towards it, and the metadata band is mirrored: date and place
+// sit on the right, and the action buttons sit left of the divider.
+article#article-1-section-my-writings li.article-timeline-item:nth-child(odd) {
+    div.article-timeline-item-info-for-timelines-header,
+    div.article-timeline-item-info-for-timelines-body {
+        text-align: right;
+    }
+
+    div.article-timeline-item-info-for-timelines-header-main,
+    div.article-timeline-item-info-for-timelines-header-meta-row,
+    ul.article-timeline-item-info-for-timelines-header-prop-list {
+        justify-content: flex-end;
+    }
+
+    div.article-timeline-item-info-for-timelines-body {
+        align-items: flex-end;
+    }
+
+    // Icons follow their text, on the circle side.
+    ul.article-timeline-item-info-for-timelines-header-prop-list li.prop-list-item {
+        flex-direction: row-reverse;
+    }
+
+    div.article-timeline-item-info-for-timelines-header-meta-band {
+        flex-direction: row-reverse;
+        justify-content: flex-start;
+
+        // The band is a size container: these rules query the band itself.
+        // Bands of 430px or less wrap the buttons onto their own row below
+        // (ArticleItemInfoForTimelines.scss); keep that row on the right.
+        @container (max-width: 430px) {
+            div.article-item-preview-menu,
+            div.article-item-preview-menu-button-list {
+                justify-content: flex-end;
+            }
+        }
+
+        @container (min-width: 430.02px) {
+            > div.article-timeline-item-info-preview-footer--meta-end {
+                padding-left: 0;
+                padding-right: clamp(0.85rem, 0.66rem + 0.48vw, 1.15rem);
+
+                &::before {
+                    left: auto;
+                    right: 0;
+                }
+
+                // The shared button list is an inline-size container, which
+                // has no intrinsic width; mirrored it would collapse onto the
+                // date.
+                div.article-item-preview-menu,
+                div.article-item-preview-menu-button-list {
+                    flex: 0 0 auto;
+                    width: auto;
+                }
+
+                div.article-item-preview-menu-button-list {
+                    container-type: normal;
+                }
+            }
+        }
+    }
+}
+
+// Writings separators take the rail's colour where they meet it. ArticleTimeline.jsx
+// measures each line inside its entry frame (--rail-rule-size/-position) and
+// marks the list; the line then paints the frame's rail gradient at the same
+// coordinates. The mask keeps the original fade away from the rail.
+article#article-1-section-my-writings ul.article-timeline-items[data-rail-rules="mapped"] li.article-timeline-item {
+    div.article-timeline-item-info-for-timelines-header-title::after,
+    div.article-timeline-item-info-for-timelines-body::before {
+        background: var(--timeline-writing-gradient) var(--rail-rule-position, 0 0) / var(--rail-rule-size, 100% 100%) no-repeat;
+    }
+
+    div.article-timeline-item-info-preview-footer--meta-end::before {
+        background: var(--timeline-writing-gradient) var(--rail-rule-position, 0 0) / var(--rail-rule-size, 100% 100%) no-repeat;
+    }
+
+    // A metadata row beside the circle keeps clear of it (measured inset).
+    &:nth-child(odd) div.article-timeline-item-info-for-timelines-header-meta-band > ul {
+        margin-right: var(--meta-circle-inset, 0px);
+    }
+
+    &:nth-child(even) div.article-timeline-item-info-for-timelines-header-meta-band > ul {
+        margin-left: var(--meta-circle-inset, 0px);
+    }
+
+    &:nth-child(odd) {
+        div.article-timeline-item-info-for-timelines-header-title::after,
+        div.article-timeline-item-info-for-timelines-body::before {
+            mask-image: linear-gradient(to right, rgb(0 0 0 / 66%), #000);
+        }
+    }
+
+    &:nth-child(even) {
+        div.article-timeline-item-info-for-timelines-header-title::after,
+        div.article-timeline-item-info-for-timelines-body::before {
+            mask-image: linear-gradient(to left, rgb(0 0 0 / 66%), #000);
         }
     }
 }

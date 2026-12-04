@@ -1,7 +1,7 @@
 import "./Preloader.scss"
 import React, {useEffect, useState} from 'react'
 import PacMan from "../widgets/PacMan.jsx"
-import Logo from "../widgets/Logo.jsx"
+import "../widgets/Logo.scss"
 import {useUtils} from "../../hooks/utils.js"
 import {useConstants} from "../../hooks/constants.js"
 import {waitForInitialPage} from "./initialPageReadiness.js"
@@ -215,6 +215,7 @@ function PreloaderWorker({ logoOffset }) {
     const [offsetTop, setOffsetTop] = useState(0)
     const [offsetRight, setOffsetRight] = useState(0)
 
+    const logoSrc = utils.file.resolvePath(`/images/svg/logo.svg`)
     const logoStyle = {
         marginTop: `${offsetTop}px`,
         marginRight: `${offsetRight}px`,
@@ -248,9 +249,12 @@ function PreloaderWorker({ logoOffset }) {
 
     return (
         <div className={`preloader-window-worker`}>
-            <Logo size={3}
-                  className={`preloader-window-logo`}
-                  style={logoStyle}/>
+            {/* The logo art twice: body and head, so the head can swing on the neck. */}
+            <div className={`logo-wrapper logo-wrapper-size-3 preloader-window-logo`}
+                 style={logoStyle}>
+                <img className={`preloader-worker-body`} src={logoSrc} alt={``}/>
+                <img className={`preloader-worker-head`} src={logoSrc} alt={``}/>
+            </div>
         </div>
     )
 }

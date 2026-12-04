@@ -2606,10 +2606,18 @@ article#article-1-section-my-writings div.article-timeline-item-info-for-timelin
     @include content-breakpoint-down(sm) {
         align-items: flex-start;
 
+        // Date and place share one row while both fit and wrap to two rows
+        // exactly when they do not; items wrap whole rather than breaking.
         ul.article-timeline-item-info-for-timelines-header-prop-list {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: clamp(0.22rem, 0.16rem + 0.14vw, 0.38rem);
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: clamp(0.22rem, 0.16rem + 0.14vw, 0.38rem) clamp(0.7rem, 0.55rem + 0.4vw, 1rem);
+
+            li.prop-list-item {
+                flex: 0 0 auto;
+                max-width: 100%;
+            }
         }
 
         div.article-timeline-item-info-preview-footer--meta-end {
@@ -2649,18 +2657,6 @@ article#article-1-section-my-writings div.article-timeline-item-info-for-timelin
         }
     }
 
-    @container (max-width: 560px) {
-        ul.article-timeline-item-info-for-timelines-header-prop-list {
-            flex-direction: column;
-            flex-wrap: nowrap;
-            align-items: flex-start;
-            gap: clamp(0.22rem, 0.16rem + 0.14vw, 0.38rem);
-
-            li.prop-list-item {
-                max-width: 100%;
-            }
-        }
-    }
 }
 
 [data-theme="light"] article#article-2-section-my-art.article-timeline--art-digital-expression div.article-timeline-item-info-for-timelines {

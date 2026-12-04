@@ -13,32 +13,65 @@ span.text-typer-span {
     display: inline-flex;
     align-items: baseline;
     justify-content: center;
-    white-space: nowrap;
-    gap: 0.45ch;
-}
-
-span.text-typer-span-prefix {
-    flex: 0 0 auto;
-}
-
-span.text-typer-span-dynamic {
-    display: inline-block;
-    min-width: 8ch;
     max-width: 100%;
-    overflow: hidden;
     white-space: nowrap;
-    text-align: left;
 }
 
-span.text-typer-span-cursor {
-    opacity: 0;
-    transition: 0.1s opacity ease-out;
+// Sized by the script to the current sentence's final width, so typing runs
+// left to right from a fixed start and finishes centred. Width and the fit
+// scale only change while just the shared words show, gliding the line.
+span.text-typer-line {
+    --text-typer-fit: 1;
+    display: inline-block;
+    flex: 0 0 auto;
+    font-size: calc(1em * var(--text-typer-fit));
+    white-space: pre;
+    text-align: left;
+    transition:
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        font-size 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.26s ease;
 
-    &-visible {
-        opacity: 1;
+    &[data-fade="out"] { opacity: 0; }
+}
+
+span.text-typer-fixed {
+    opacity: 0.74;
+}
+
+// The caret takes no width, so it never moves the text around it.
+span.text-typer-caret {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 1em;
+    vertical-align: -0.12em;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0.04em;
+        top: 0;
+        bottom: 0;
+        width: max(1px, 0.09em);
+        border-radius: 1px;
+        background: currentColor;
+        opacity: 0.85;
     }
 
-    &-no-transition {
-        transition: none!important;
+    span.text-typer-line[data-caret="none"] > &,
+    div.text-typer-no-caret & { display: none; }
+
+    span.text-typer-line[data-caret="blink"] > &::after {
+        animation: text-typer-caret-blink 1.06s steps(1, end) infinite;
     }
+}
+
+@keyframes text-typer-caret-blink {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    span.text-typer-line { transition: opacity 0.26s ease; }
+    span.text-typer-caret { display: none; }
 }

@@ -31,7 +31,7 @@ Route: `#about`. Data: [home.json](../../public/data/sections/home.json). Regist
 
 [Transitionable.jsx](../../src/components/capabilities/Transitionable.jsx) owns reveal timers locally with cleanup, so shared scheduler cancellation cannot strand invisible elements.
 
-Idle Home floating frames release permanent 3D/will-change layers; active tilt remains. Intro faces do not require backface hiding. Weak-device disappearance still needs confirmation on the stakeholder's hardware.
+Idle Home floating frames release permanent 3D/will-change layers; active tilt remains. Interactive-text letters likewise have no permanent `will-change` or `translate3d`; see [rendering performance](rendering-performance.md). Intro faces do not require backface hiding. Weak-device disappearance still needs confirmation on the stakeholder's hardware.
 
 ## Handoff
 

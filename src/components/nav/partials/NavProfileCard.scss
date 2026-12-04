@@ -528,6 +528,9 @@ div.nav-profile-card {
         span.text-typer-span {
             width: 100%;
             justify-content: center;
+            // Keeps fitted sentences inside the opaque centre of the edge fade.
+            padding-inline: var(--nav-horizontal-edge-fade-width);
+            box-sizing: border-box;
             -webkit-mask-image: linear-gradient(
                 90deg,
                 transparent 0,
@@ -544,9 +547,7 @@ div.nav-profile-card {
             );
         }
 
-        span.text-typer-span-dynamic {
-            text-align: center;
-            font-size: 1em;
+        span.text-typer-line {
             line-height: 1.2;
             transform: translateY(-1px);
         }
@@ -1628,10 +1629,7 @@ div.nav-profile-card {
                 line-height: 1.25;
             }
 
-            span.text-typer-span-dynamic {
-                min-width: 0;
-                width: 100% !important;
-                max-width: 100%;
+            span.text-typer-line {
                 line-height: 1.25;
             }
         }
@@ -2546,14 +2544,14 @@ div.nav-short-rail-resume-band {
 
 [data-theme="dark"] div.nav-profile-card {
     h1.nav-profile-card-name span.nav-profile-card-name-line,
-    div.nav-profile-card-role span.text-typer-span-dynamic {
+    div.nav-profile-card-role span.text-typer-line {
         color: #ffffff !important;
     }
 }
 
 [data-theme="light"] div.nav-profile-card {
     h1.nav-profile-card-name span.nav-profile-card-name-line,
-    div.nav-profile-card-role span.text-typer-span-dynamic {
+    div.nav-profile-card-role span.text-typer-line {
         color: #000000 !important;
     }
 }
@@ -2607,7 +2605,7 @@ html[data-theme="light"][data-layout="mobile"] nav.nav-header-mobile div.nav-pro
             inset 0 -1px 0 rgba(245, 158, 11, 0.42),
             0 0 14px rgba(37, 99, 235, 0.08);
 
-        span.text-typer-span-dynamic { color: #173b68 !important; }
+        span.text-typer-line { color: #173b68 !important; }
     }
 
     div.nav-profile-card-mobile-action-stack > div.nav-profile-card-mobile-action {
@@ -2645,7 +2643,7 @@ html[data-theme="dark"][data-layout="mobile"] nav.nav-header-mobile div.nav-prof
         inset 0 -1px 0 rgba(167, 139, 250, 0.2),
         0 0 16px rgba(109, 75, 158, 0.14);
 
-    span.text-typer-span-dynamic { color: #f2ecff !important; }
+    span.text-typer-line { color: #f2ecff !important; }
 }
 
 // On wide mobile cards the audio control grows beyond its normal icon size.

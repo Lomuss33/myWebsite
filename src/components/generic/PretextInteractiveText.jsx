@@ -960,10 +960,13 @@ function AnimatedLine({
                 const fragmentBody = getFragmentGraphemes(fragment).map((grapheme, graphemeIndex) => {
                     const graphemeKey = `${fragment.key}-g-${graphemeIndex}`
                     const gravityState = gravityStates.get(graphemeKey)
-                    const gravityStyle = reduceMotion || !gravityState ?
+                    // Resting letters get no transform, and moving ones a 2D one:
+                    // translate3d/will-change would give every letter its own layer.
+                    const gravityStyle = reduceMotion || !gravityState ||
+                        (gravityState.x === 0 && gravityState.y === 0 && gravityState.rotate === 0) ?
                         undefined :
                         {
-                            transform: `translate3d(${gravityState.x}px, ${gravityState.y}px, 0) rotate(${gravityState.rotate}deg)`
+                            transform: `translate(${gravityState.x}px, ${gravityState.y}px) rotate(${gravityState.rotate}deg)`
                         }
 
                     return (

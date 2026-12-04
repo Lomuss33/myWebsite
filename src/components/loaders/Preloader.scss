@@ -11,15 +11,15 @@
 // Exit choreography (keep EXIT_TIME_MS in Preloader.jsx in sync, ~1.4s):
 //   0-240ms     title and worker step away
 //   60-1000ms   we fly into the middle of the belt: it zooms ~56x around its
-//               centre while its yellow glare blooms, until the stripes and the
-//               balls rolling through are larger than the screen
-//   960-1360ms  inside the belt, the cover fades onto the page
+//               centre while a yellow bloom grows around it and its light
+//               parts sink to black, until the balls are larger than the screen
+//   760-1360ms  the cover turns transparent as we land, onto the page
 // The zoom is eased in log space (keyframes below), so it accelerates and then
 // lands softly instead of exploding at the end.
 $preloader-zoom-delay: 60ms;
 $preloader-zoom-duration: 940ms;
-$preloader-fade-delay: 960ms;
-$preloader-fade-duration: 400ms;
+$preloader-fade-delay: 760ms;
+$preloader-fade-duration: 600ms;
 $preloader-glow: $primary;
 
 div.preloader-window {
@@ -95,8 +95,18 @@ div.preloader-window-hidden {
         animation: preloader-belt-bloom $preloader-zoom-duration ease-out $preloader-zoom-delay both;
     }
 
-    div.pacman::after {
-        animation: preloader-belt-glare $preloader-zoom-duration ease-in-out $preloader-zoom-delay both;
+    // OLED look: as we fly in, the belt's light parts (stripes, rail, gates)
+    // sink towards black, so the inside stays deep and see-through rather than
+    // turning into large grey bands. Only the yellow balls and bloom stay lit.
+    div.pacman-content > div:nth-child(2) > div:nth-child(1)::before {
+        animation: pacman-content-1 0.9s linear infinite,
+            preloader-belt-dim $preloader-zoom-duration ease-in $preloader-zoom-delay both;
+    }
+
+    div.pacman-content > div:nth-child(2) > div:nth-child(1)::after,
+    div.pacman-content > div:nth-child(2) > div:nth-child(2),
+    div.pacman-content > div:nth-child(2) > div:nth-child(3) {
+        animation: preloader-belt-dim $preloader-zoom-duration ease-in $preloader-zoom-delay both;
     }
 }
 
@@ -108,12 +118,11 @@ div.preloader-window div.pacman {
 
     // Yellow bloom around the track; it grows with the zoom into a glare
     // filling the screen edges.
-    &::before,
-    &::after {
+    &::before {
         content: "";
         position: absolute;
-        left: calc(var(--gate-width) * 0.6);
-        right: calc(var(--gate-width) * 0.6);
+        left: var(--belt-inset);
+        right: var(--belt-inset);
         top: calc(50% - var(--belt-height) / 2);
         height: var(--belt-height);
         border-radius: calc(var(--belt-height) / 2);
@@ -121,20 +130,27 @@ div.preloader-window div.pacman {
         opacity: 0;
     }
 
+    // Drawn with gradients rather than blurred shadows: at 56x zoom a blur
+    // would be re-rasterised at a huge radius, while gradients stay cheap.
     &::before {
-        box-shadow:
-            0 0 calc(var(--size) * 0.06) calc(var(--size) * 0.015) var(--preloader-glow),
-            0 0 calc(var(--size) * 0.3) calc(var(--size) * 0.06) color-mix(in srgb, var(--preloader-glow) var(--preloader-glow-bloom), transparent);
-    }
-
-    // Warm light inside the belt, over the stripes and balls.
-    &::after {
-        z-index: 1;
+        left: calc(var(--belt-inset) - var(--size) * 0.2);
+        right: calc(var(--belt-inset) - var(--size) * 0.2);
+        top: calc(50% - var(--belt-height) / 2 - var(--size) * 0.22);
+        height: calc(var(--belt-height) + var(--size) * 0.44);
+        border-radius: 50%;
+        // Cut out the track, so the bloom glows around the belt, not through it.
+        mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+        mask-size: 100% 100%, calc(100% - var(--size) * 0.4) var(--belt-height);
+        mask-position: 0 0, center;
+        mask-repeat: no-repeat;
+        mask-composite: exclude;
         background: radial-gradient(closest-side,
-            color-mix(in srgb, var(--preloader-glow-core) 45%, transparent),
-            color-mix(in srgb, var(--preloader-glow) 22%, transparent) 60%,
+            var(--preloader-glow) 0,
+            color-mix(in srgb, var(--preloader-glow) 70%, transparent) 55%,
+            color-mix(in srgb, var(--preloader-glow) var(--preloader-glow-bloom), transparent) 72%,
             transparent);
     }
+
 }
 
 @keyframes preloader-step-away {
@@ -163,10 +179,8 @@ div.preloader-window div.pacman {
     100% { opacity: 0.85; }
 }
 
-@keyframes preloader-belt-glare {
-    0%   { opacity: 0; }
-    65%  { opacity: 1; }
-    100% { opacity: 0.55; }
+@keyframes preloader-belt-dim {
+    to { opacity: 0.22; }
 }
 
 @keyframes preloader-cover-fade {
@@ -182,8 +196,7 @@ div.preloader-window div.pacman {
         div.preloader-window-worker div.preloader-window-logo,
         div.preloader-window-machine::before,
         div.pacman,
-        div.pacman::before,
-        div.pacman::after {
+        div.pacman::before {
             animation: none;
         }
     }
@@ -194,6 +207,10 @@ div.preloader-window div.pacman {
         div.preloader-window-worker,
         div.preloader-window-worker div.preloader-window-logo {
             animation: preloader-fade-in 0.3s ease-out both;
+        }
+
+        div.preloader-window-logo img.preloader-worker-head {
+            animation: none;
         }
     }
 }
@@ -249,10 +266,20 @@ div.preloader-window-machine {
 // The worker falls already leaning (held by the backwards fill), and the
 // rock starts from that lean at rest, the moment it lands: like a pendulum
 // released at its turning point. Sine-like easing with alternate keeps every
-// turn smooth.
+// turn smooth. The whole sticker rocks from its base; the head, a separate
+// layer of the same art, swings on the neck a beat later and a little further,
+// so head and shoulders move like a bobblehead rather than a stiff card.
+$preloader-rock-half: 0.38s;
+$preloader-rock-start: 0.8s;
+
 @keyframes preloader-worker-sway {
-    from { transform: rotate(-4deg); }
-    to   { transform: rotate(4deg); }
+    from { transform: rotate(-6deg); }
+    to   { transform: rotate(6deg); }
+}
+
+@keyframes preloader-worker-head {
+    from { transform: rotate(-7deg); }
+    to   { transform: rotate(7deg); }
 }
 
 div.preloader-window-worker {
@@ -262,7 +289,32 @@ div.preloader-window-worker {
     min-height: 52px;
     transform-origin: center bottom;
     will-change: transform;
-    animation: preloader-worker-sway 1.15s cubic-bezier(0.37, 0, 0.63, 1) 0.8s infinite alternate backwards;
+    animation: preloader-worker-sway $preloader-rock-half cubic-bezier(0.37, 0, 0.63, 1) $preloader-rock-start infinite alternate backwards;
+}
+
+// Body: everything below the chin. Head: everything above, overlapping the
+// skin-coloured neck by a hair so no seam shows while it tilts.
+div.preloader-window-logo {
+    position: relative;
+
+    img.preloader-worker-body,
+    img.preloader-worker-head {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    img.preloader-worker-body {
+        clip-path: inset(60% 0 0 0);
+    }
+
+    img.preloader-worker-head {
+        clip-path: inset(0 20% 36% 20%);
+        transform-origin: 50% 64%;
+        will-change: transform;
+        animation: preloader-worker-head $preloader-rock-half cubic-bezier(0.37, 0, 0.63, 1) calc(#{$preloader-rock-start} + 0.09s) infinite alternate backwards;
+    }
 }
 
 div.preloader-window-worker div.preloader-window-logo {

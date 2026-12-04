@@ -119,6 +119,29 @@ export function createBandPattern(index, seed, width) {
     }
 }
 
+// Pattern paths are single absolute subpaths built from M/L/C/H/V commands.
+// Shifting one horizontally only moves its x coordinates.
+export function shiftPathX(d, dx) {
+    return d.replace(/([MLCHV])([^MLCHVZ]*)/g, (_, command, args) => {
+        if(command === 'V') return command + args
+        const values = args.trim().split(/[\s,]+/).filter(Boolean).map(Number)
+        return command + values.map((value, i) => (command === 'H' || i % 2 === 0 ? value + dx : value).toFixed(2)).join(' ') + ' '
+    })
+}
+
+// A path with no width or height has a degenerate bounding box. Its
+// bounding-box gradient stroke is invalid, so the browser never paints it.
+export function hasPaintableBox(d) {
+    const xs = [], ys = []
+    for(const [, command, args] of d.matchAll(/([MLCHV])([^MLCHVZ]*)/g)) {
+        const values = args.trim().split(/[\s,]+/).filter(Boolean).map(Number)
+        if(command === 'H') xs.push(...values)
+        else if(command === 'V') ys.push(...values)
+        else values.forEach((value, i) => (i % 2 ? ys : xs).push(value))
+    }
+    return Math.max(...xs) > Math.min(...xs) && Math.max(...ys) > Math.min(...ys)
+}
+
 export function topSegmentCount(width) {
     // Four columns per logical group share one continuous scene. Bound the
     // total geometry while retaining readable polygons in shallow bands.

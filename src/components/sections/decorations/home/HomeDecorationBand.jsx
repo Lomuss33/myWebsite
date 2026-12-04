@@ -1,5 +1,5 @@
 import React, {useEffect, useId, useMemo, useRef, useState} from 'react'
-import {bandSeed, createBandPattern, topSegmentCount} from './homeBandPatterns.js'
+import {bandSeed, createBandPattern, hasPaintableBox, shiftPathX, topSegmentCount} from './homeBandPatterns.js'
 import './HomeDecorationBand.scss'
 
 // Scoped React/CSS adaptation of the roller geometry supplied by the user
@@ -203,6 +203,11 @@ function HomeDecorationBand({type, index = 0}) {
     // Downward loops also carry one identical row above the visible one.
     const firstTile = -Math.ceil((pattern.repeats - 1) / 2) - 1
     const tileCount = pattern.repeats + (pattern.repeats % 2 === 0 ? 1 : 0) + 2
+    // Merged copies gain a wide bounding box, so keep the original rule that
+    // a single copy with a degenerate box (a vertical rib) shows no pulse.
+    const pulsePaths = useMemo(() => pattern.paths.map(d => hasPaintableBox(d) ?
+        Array.from({length: tileCount}, (_, tile) => shiftPathX(d, tileOrigin + (firstTile + tile) * pattern.tileWidth)).join('') :
+        null), [pattern, tileCount, tileOrigin, firstTile])
     const unit = bottom ? Math.max(3, Math.min(12, height / 27)) : height / 10.8
     const bottomHalfWidth = width / 2
     const topSpan = (topRows.length - 1) * TOP_ROW_STEP / Math.sin(TOP_TILT * Math.PI / 180) + 6
@@ -234,6 +239,10 @@ function HomeDecorationBand({type, index = 0}) {
                 </linearGradient>
                 {pattern.paths.map((path, line) => <path key={line} id={`${id}-path-${line}`} d={path}
                     fill="none" vectorEffect="non-scaling-stroke" pathLength="100"/>)}
+                {/* Referenced through <use> like the originals: Chrome scales
+                    pathLength dashes of non-scaling strokes differently there. */}
+                {pulsePaths.map((d, line) => d && <path key={line} id={`${id}-pulse-${line}`} d={d}
+                    fill="none" vectorEffect="non-scaling-stroke" pathLength={100 * tileCount}/>)}
                 <pattern id={id} width={pattern.tileWidth} height="40" x={tileOrigin} patternUnits="userSpaceOnUse">
                     {pattern.paths.map((_, line) => <use key={line} href={`#${id}-path-${line}`}
                         className="home-signal-track" stroke={`url(#${id}-ink)`}/>)}
@@ -243,14 +252,14 @@ function HomeDecorationBand({type, index = 0}) {
                 <rect x={-pattern.tileWidth} y={verticalFlow ? -40 : 0}
                       width={width + pattern.tileWidth * 2} height={verticalFlow ? 80 : 40} fill={`url(#${id})`}/>
                 {/* Keep highlights on rendered instances, outside the pattern's tile cache. */}
+                {/* Each line's tile copies share one timing, so they form one
+                    multi-copy path: one restyled element per line rather than one
+                    per copy, which cost style and paint work on every frame. */}
                 {(verticalFlow ? [-1, 0] : [0]).map(row => <g key={row} transform={`translate(0 ${row * 40})`}>
-                    {Array.from({length: tileCount}, (_, tile) => <g key={tile}
-                        transform={`translate(${tileOrigin + (firstTile + tile) * pattern.tileWidth} 0)`}>
-                        {pattern.paths.map((_, line) => <use key={line} href={`#${id}-path-${line}`}
-                            className="home-signal-pulse" stroke={`url(#${id}-ink)`}
-                            style={{animationDelay: `${pattern.phase - line * 0.7}s`,
-                                animationDirection: motion === 'left' || (pattern.family >= 4 && line % 2) ? 'reverse' : undefined}}/>)}
-                    </g>)}
+                    {pulsePaths.map((d, line) => d && <use key={line} href={`#${id}-pulse-${line}`}
+                        className="home-signal-pulse" stroke={`url(#${id}-ink)`}
+                        style={{animationDelay: `${pattern.phase - line * 0.7}s`,
+                            animationDirection: motion === 'left' || (pattern.family >= 4 && line % 2) ? 'reverse' : undefined}}/>)}
                 </g>)}
             </g>
         </svg> : bottom ? <div className="home-roller-halves">

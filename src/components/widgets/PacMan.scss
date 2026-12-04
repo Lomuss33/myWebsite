@@ -21,6 +21,8 @@ div.pacman-wrapper {
   /* new conveyor sizing */
   --belt-height: calc(var(--size) * 0.28);
   --gate-width:  calc(var(--size) * 0.18);
+  /* belt track inset, used by the loader's exit glow */
+  --belt-inset:  calc(var(--gate-width) * 0.6);
   --rail-thickness: max(2px, calc(var(--size) * 0.03));
 
   /* colors via CSS vars so the old variant hook still works */

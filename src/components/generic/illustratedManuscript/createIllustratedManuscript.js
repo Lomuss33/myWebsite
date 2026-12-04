@@ -288,6 +288,10 @@ function createIllustratedManuscript({
     let frameScheduled = false
     let frameHandle = null
     let resizeObserver = null
+    // Below the fold the patrol loop stops after its current frame. Resize,
+    // pointer and height-sync frames still render once, so layout stays current.
+    let isOnScreen = true
+    let visibilityObserver = null
     let ready = false
 
     let viewportWidth = 1
@@ -979,7 +983,7 @@ function createIllustratedManuscript({
         drawFire(context, dragon)
         drawDragon(context, dragon, sprites)
 
-        scheduleFrame()
+        if (isOnScreen || pointerDown || hasFire) scheduleFrame()
     }
 
     const scheduleFrame = () => {
@@ -1005,6 +1009,14 @@ function createIllustratedManuscript({
         })
 
         resizeObserver.observe(observedElement)
+
+        if (typeof IntersectionObserver !== "undefined") {
+            visibilityObserver = new IntersectionObserver(entries => {
+                isOnScreen = entries.at(-1).isIntersecting
+                if (isOnScreen && ready) scheduleFrame()
+            }, { rootMargin: "200px 0px" })
+            visibilityObserver.observe(observedElement)
+        }
 
         canvas.addEventListener("pointermove", handlePointerMove)
         canvas.addEventListener("pointerdown", handlePointerDown)
@@ -1074,6 +1086,9 @@ function createIllustratedManuscript({
                 resizeObserver.disconnect()
                 resizeObserver = null
             }
+
+            visibilityObserver?.disconnect()
+            visibilityObserver = null
 
             canvas.removeEventListener("pointermove", handlePointerMove)
             canvas.removeEventListener("pointerdown", handlePointerDown)

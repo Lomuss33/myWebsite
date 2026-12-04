@@ -37,6 +37,10 @@ section#section-about .section-content.section-content-has-decoration-bands {
     overflow: hidden;
     pointer-events: none;
     container-type: size;
+    // Off-screen bands skip painting entirely, so their hundreds of 3D roller
+    // layers stop costing layerization on every frame. The box and background
+    // still render; the browser restores contents ahead of the viewport.
+    content-visibility: auto;
     perspective: 2000px;
     perspective-origin: 50% 0;
     color: var(--home-band-accent);
@@ -98,17 +102,6 @@ html[data-theme="light"] .home-decoration-art {
     margin-top: -2em;
     margin-left: calc(var(--segment-width) / -2);
     border: .125em solid currentColor;
-    &::before, &::after {
-        position: absolute;
-        left: 0;
-        width: 100%;
-        height: .125em;
-        background: currentColor;
-        transform: rotateX(90deg);
-        content: '';
-    }
-    &::before { top: -1px; }
-    &::after { bottom: -1px; }
 }
 
 .home-decoration-art--bottom {
@@ -128,20 +121,23 @@ html[data-theme="light"] .home-decoration-art {
     .home-roller-strip { width: 12em; background-color: var(--home-band-surface); }
     .home-roller-trailing { margin-left: 12em; z-index: -1; }
     .home-roller-side {
-        border: 0;
-        &::before, &::after {
-            transform: none;
-            background: var(--home-band-surface);
-            backface-visibility: hidden;
-        }
+        // The face paints itself rather than through a coplanar ::after:
+        // every 3D pseudo-element is its own compositor layer.
+        background: var(--home-band-surface);
+        backface-visibility: hidden;
         &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
             top: 100%;
             height: var(--face-inset);
+            background: var(--home-band-surface);
+            backface-visibility: hidden;
             border-top: .125em solid currentColor;
             transform-origin: 50% 0;
             transform: rotateX(-90deg);
         }
-        &::after { top: 0; height: 100%; border: .125em solid currentColor; }
     }
 }
 

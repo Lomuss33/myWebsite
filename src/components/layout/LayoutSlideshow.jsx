@@ -2,6 +2,7 @@ import "./LayoutSlideshow.scss"
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react"
 import {createPortal} from "react-dom"
 import Section from "../sections/Section.jsx"
+import {preloadSectionArticles} from "../sections/SectionBody.jsx"
 import {useNavigation} from "../../providers/NavigationProvider.jsx"
 import {useFeedbacks} from "../../providers/FeedbacksProvider.jsx"
 import {useLanguage} from "../../providers/LanguageProvider.jsx"
@@ -12,6 +13,8 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
     const paperTimersRef = useRef([])
     const [cloudGuide, setCloudGuide] = useState(null)
     const [paperSwitch, setPaperSwitch] = useState(null)
+    const [keyPulse, setKeyPulse] = useState(null)
+    const keyPulseTimerRef = useRef(null)
     const navigation = useNavigation()
     const feedbacks = useFeedbacks()
     const currentSectionId = currentSection?.id || null
@@ -31,7 +34,7 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
     const previousNavigationTarget = _getAdjacentSection(sections, currentSectionIndex, -1)
     const nextNavigationTarget = _getAdjacentSection(sections, currentSectionIndex, 1)
     const canNavigateWithArrows = !isTransitioning && !paperSwitch && !feedbacks.isBlockedByOverlay()
-    const adjacentControlGeometry = useAdjacentControlGeometry(slideshowRef)
+    const adjacentControls = useAdjacentControlGeometry(slideshowRef)
     const controlsHost = slideshowRef.current?.closest(".layout-navigation-wrapper") || null
 
     useEffect(() => {
@@ -150,13 +153,33 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
         return isCurrentOrPrevious && isTransitioning
     }
 
+    const _getNavigationLink = (section) => {
+        if(!section)
+            return null
+        return navigation.sectionLinks.find(({ id }) => id === section.id) || null
+    }
+
     const _getNavigationLabel = (section) => {
         if(!section)
             return ""
 
-        const link = navigation.sectionLinks.find(({ id }) => id === section.id)
+        const link = _getNavigationLink(section)
         return (link?.label || section.id || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     }
+
+    const _getSectionPosition = (section) => {
+        const index = sections.findIndex(({ id }) => id === section?.id)
+        return index < 0 ? null : {index: index + 1, count: sections.length}
+    }
+
+    /** Briefly light up the matching edge tab, so arrow keys teach the control. */
+    const _pulseAdjacentControl = (direction) => {
+        window.clearTimeout(keyPulseTimerRef.current)
+        setKeyPulse({direction, id: Date.now()})
+        keyPulseTimerRef.current = window.setTimeout(() => setKeyPulse(null), 520)
+    }
+
+    useEffect(() => () => window.clearTimeout(keyPulseTimerRef.current), [])
 
     const _navigateToAdjacentSection = (section) => {
         if(!section || !canNavigateWithArrows)
@@ -184,6 +207,7 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
                 return
 
             event.preventDefault()
+            _pulseAdjacentControl(event.key === "ArrowLeft" ? "previous" : "next")
             navigation.navigateToSectionWithLink(`#${section.id}`)
         }
 
@@ -199,7 +223,7 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
     return (
         <div className={`layout-slideshow ${transitioningClass} ${directionClass} ${paperSwitchingClass}`.trim()}
              ref={slideshowRef}
-             style={adjacentControlGeometry}>
+             >
             {sections.map((section) => (
                 <Section
                     key={section.id}
@@ -219,18 +243,19 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
 
             {controlsHost && createPortal(
                 <div className="layout-slideshow-adjacent-controls"
-                     style={adjacentControlGeometry}>
-                    <AdjacentSectionButton direction="previous"
-                                           target={previousNavigationTarget}
-                                           label={_getNavigationLabel(previousNavigationTarget)}
-                                           disabled={!previousNavigationTarget || !canNavigateWithArrows}
-                                           onClick={() => _navigateToAdjacentSection(previousNavigationTarget)}/>
-
-                    <AdjacentSectionButton direction="next"
-                                           target={nextNavigationTarget}
-                                           label={_getNavigationLabel(nextNavigationTarget)}
-                                           disabled={!nextNavigationTarget || !canNavigateWithArrows}
-                                           onClick={() => _navigateToAdjacentSection(nextNavigationTarget)}/>
+                     style={adjacentControls.style}>
+                    {[["previous", previousNavigationTarget], ["next", nextNavigationTarget]].map(([direction, target]) => (
+                        <AdjacentSectionButton key={direction}
+                                               direction={direction}
+                                               target={target}
+                                               link={_getNavigationLink(target)}
+                                               label={_getNavigationLabel(target)}
+                                               position={_getSectionPosition(target)}
+                                               placement={adjacentControls.placement[direction]}
+                                               pulseId={keyPulse?.direction === direction ? keyPulse.id : null}
+                                               disabled={!target || !canNavigateWithArrows}
+                                               onClick={() => _navigateToAdjacentSection(target)}/>
+                    ))}
                 </div>,
                 controlsHost
             )}
@@ -263,6 +288,20 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
     )
 }
 
+/** Open tab width; keep in sync with --adjacent-tab-width in LayoutSlideshow.scss. */
+const ADJACENT_TAB_WIDTH = 30
+/** Gap between the page edge and a tab hanging outside it. */
+const ADJACENT_OUTSIDE_GAP = 4
+
+/**
+ * Places the two edge tabs as far out of the way as possible:
+ *  - "outside": the gutter beside the page can hold the open tab, so it hangs
+ *    just outside the page edge, never over the page;
+ *  - "edge": no room outside (the page meets the sidebar or the screen edge),
+ *    so it hugs that boundary.
+ * At rest only a thin sliver shows on the side touching the page edge (or the
+ * boundary). Tabs are always on screen and centred on the visible page.
+ */
 function useAdjacentControlGeometry(slideshowRef) {
     const [geometry, setGeometry] = useState(null)
 
@@ -281,43 +320,50 @@ function useAdjacentControlGeometry(slideshowRef) {
             const navigationElement = layoutElement?.querySelector(":scope > nav.nav-sidebar")
             const scrollViewport = slideshowElement.querySelector("section.section-shown .scrollable")
             const rect = (scrollViewport || pageElement).getBoundingClientRect()
-            const layoutRect = layoutElement?.getBoundingClientRect()
             const navigationRect = navigationElement?.getBoundingClientRect()
-            const controlsElement = layoutElement?.querySelector(".layout-slideshow-adjacent-controls")
-            const coinElement = controlsElement?.querySelector(".layout-slideshow-adjacent-panel-coin")
-            const resolvedCoinSize = coinElement ? Number.parseFloat(window.getComputedStyle(coinElement).width) : 48
-            const responsiveCoinSize = Number.isFinite(resolvedCoinSize) && resolvedCoinSize > 0 ? resolvedCoinSize : 48
-            const diskRadius = Math.max(22, responsiveCoinSize * 0.65)
             const viewportWidth = window.visualViewport?.width || window.innerWidth
             const viewportHeight = window.visualViewport?.height || window.innerHeight
+            const scrollbarWidth = scrollViewport ? Math.max(0, scrollViewport.offsetWidth - scrollViewport.clientWidth) : 0
+
             const visibleTop = Math.max(0, rect.top)
             const visibleBottom = Math.min(viewportHeight, rect.bottom)
             const centerY = visibleBottom > visibleTop ?
                 visibleTop + (visibleBottom - visibleTop) / 2 :
-                Math.min(Math.max(rect.top + rect.height / 2, diskRadius), viewportHeight - diskRadius)
-            const leftBackgroundEdge = navigationRect?.right ?? layoutRect?.left ?? rect.left
-            const rightBackgroundEdge = Math.min(layoutRect?.right ?? viewportWidth, viewportWidth)
-            const leftGutter = Math.max(0, rect.left - leftBackgroundEdge)
-            const rightGutter = Math.max(0, rightBackgroundEdge - rect.right)
-            const hookedInset = 5
-            const leftDetachFactor = Math.min(1, leftGutter / diskRadius)
-            const rightDetachFactor = Math.min(1, rightGutter / diskRadius)
-            const previousCenterX = rect.left + hookedInset * (1 - leftDetachFactor) - diskRadius * leftDetachFactor
-            const nextCenterX = rect.right - hookedInset * (1 - rightDetachFactor) + diskRadius * rightDetachFactor
-            const hoverEdgeClearance = 5
-            const nextOpenShiftX = Math.min(0, rightBackgroundEdge - diskRadius - hoverEdgeClearance - nextCenterX)
+                viewportHeight / 2
 
-            if(![centerY, previousCenterX, nextCenterX, nextOpenShiftX].every(Number.isFinite))
+            const leftEdge = Math.max(0, navigationRect?.right ?? 0)
+            const rightEdge = viewportWidth
+            const leftGutter = rect.left - leftEdge
+            const rightGutter = rightEdge - rect.right
+            const fitsOutside = (gutter) => gutter >= ADJACENT_TAB_WIDTH + ADJACENT_OUTSIDE_GAP * 2
+
+            const previousOutside = fitsOutside(leftGutter)
+            const nextOutside = fitsOutside(rightGutter)
+            const previousX = previousOutside ?
+                rect.left - ADJACENT_OUTSIDE_GAP - ADJACENT_TAB_WIDTH :
+                Math.max(leftEdge, rect.left)
+            const nextX = nextOutside ?
+                rect.right + ADJACENT_OUTSIDE_GAP :
+                Math.min(rightEdge, rect.right - scrollbarWidth) - ADJACENT_TAB_WIDTH
+
+            if(![centerY, previousX, nextX].every(Number.isFinite))
                 return
 
-            setGeometry({
-                "--adjacent-control-opacity": "1",
-                "--adjacent-control-center-y": `${centerY}px`,
-                "--adjacent-control-previous-center-x": `${previousCenterX}px`,
-                "--adjacent-control-next-center-x": `${nextCenterX}px`,
-                "--adjacent-control-previous-open-shift-x": "0px",
-                "--adjacent-control-next-open-shift-x": `${nextOpenShiftX}px`
-            })
+            const next = {
+                style: {
+                    "--adjacent-control-opacity": "1",
+                    "--adjacent-control-center-y": `${Math.round(centerY)}px`,
+                    "--adjacent-control-previous-x": `${Math.round(previousX)}px`,
+                    "--adjacent-control-next-x": `${Math.round(nextX)}px`
+                },
+                placement: {
+                    previous: previousOutside ? "outside" : "edge",
+                    next: nextOutside ? "outside" : "edge"
+                }
+            }
+
+            // Skip identical results: measuring runs on many layout signals.
+            setGeometry((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next)
         }
 
         const scheduleMeasure = () => {
@@ -365,8 +411,8 @@ function useAdjacentControlGeometry(slideshowRef) {
             attributes: true,
             attributeFilter: ["class", "style"]
         }
-        mutationObserver.observe(layoutElement || pageElement, mutationOptions)
-        if(pageElement !== layoutElement)
+        mutationObserver.observe(layoutElement || pageElement || slideshowElement, mutationOptions)
+        if(pageElement && pageElement !== layoutElement)
             mutationObserver.observe(pageElement, mutationOptions)
         if(navigationElement)
             mutationObserver.observe(navigationElement, mutationOptions)
@@ -402,57 +448,72 @@ function useAdjacentControlGeometry(slideshowRef) {
     }, [slideshowRef])
 
     return geometry || {
-        "--adjacent-control-opacity": "0",
-        "--adjacent-control-center-y": "50vh",
-        "--adjacent-control-previous-center-x": "32px",
-        "--adjacent-control-next-center-x": "calc(100vw - 32px)",
-        "--adjacent-control-previous-open-shift-x": "0px",
-        "--adjacent-control-next-open-shift-x": "0px"
+        style: {
+            "--adjacent-control-opacity": "0",
+            "--adjacent-control-center-y": "50vh",
+            "--adjacent-control-previous-x": "0px",
+            "--adjacent-control-next-x": "calc(100vw - 30px)"
+        },
+        placement: {previous: "edge", next: "edge"}
     }
 }
 
-function AdjacentSectionButton({ direction, target, label, disabled, onClick }) {
+/**
+ * Desktop edge tab for the previous/next section. At rest a thin sliver on
+ * the page edge; on hover/focus it opens into a tab with a chevron and a card
+ * slides out towards the page with the destination's icon, name and position. Hovering also preloads the destination.
+ */
+function AdjacentSectionButton({ direction, target, link, label, position, placement, pulseId, disabled, onClick }) {
     const language = useLanguage()
     const isPrevious = direction === "previous"
-    const iconClass = isPrevious ? "fa-solid fa-chevron-left" : "fa-solid fa-chevron-right"
-    const edgeClass = isPrevious ? "layout-slideshow-adjacent-button-previous" : "layout-slideshow-adjacent-button-next"
-    const ariaLabel = label ? `${isPrevious ? "Previous" : "Next"} section: ${label}` : `${isPrevious ? "Previous" : "Next"} section`
-    const targetIconClass = target?.faIcon || ""
+    const directionLabel = language.getString(isPrevious ? "adjacent_previous" : "adjacent_next")
+    const chevronClass = isPrevious ? "fa-solid fa-chevron-left" : "fa-solid fa-chevron-right"
+    const ariaLabel = label ? `${directionLabel}: ${label}` : directionLabel
+    const classes = [
+        "layout-slideshow-adjacent-button",
+        `layout-slideshow-adjacent-button-${direction}`,
+        `layout-slideshow-adjacent-button-${placement}`,
+        pulseId ? "layout-slideshow-adjacent-button-pulse" : ""
+    ].filter(Boolean).join(" ")
+
+    const preload = () => {
+        if(target && !disabled)
+            preloadSectionArticles(target)
+    }
 
     return (
-        <button className={`layout-slideshow-adjacent-button ${edgeClass}`}
+        <button className={classes}
                 type="button"
                 data-direction={direction}
-                data-tooltip={language.getString("adjacent_page_navigation_hint")}
                 aria-label={ariaLabel}
+                aria-keyshortcuts={isPrevious ? "ArrowLeft" : "ArrowRight"}
                 disabled={disabled}
+                onPointerEnter={preload}
+                onFocus={preload}
                 onClick={onClick}>
-            <span className="layout-slideshow-adjacent-hitfield"
-                  aria-hidden="true"/>
-            <span className="layout-slideshow-adjacent-panel"
+            <span className="layout-slideshow-adjacent-handle"
+                  key={pulseId || "rest"}
                   aria-hidden="true">
-                <span className="layout-slideshow-adjacent-rest-arrow">
-                    <span/>
-                    <span/>
-                </span>
-                <span className="layout-slideshow-adjacent-panel-coin">
-                    <span className="layout-slideshow-adjacent-panel-shadow"/>
-                    <span className="layout-slideshow-adjacent-panel-back"/>
-                    <span className="layout-slideshow-adjacent-panel-ring"/>
-                    <span className="layout-slideshow-adjacent-panel-sheen"/>
-                    <span className="layout-slideshow-adjacent-panel-inner">
-                        <i className={`layout-slideshow-adjacent-panel-icon layout-slideshow-adjacent-panel-icon-default ${iconClass}`}
-                           aria-hidden="true"/>
-                        {targetIconClass && (
-                            <i className={`layout-slideshow-adjacent-panel-icon layout-slideshow-adjacent-panel-icon-target ${targetIconClass}`}
-                               aria-hidden="true"/>
-                        )}
-                    </span>
-                </span>
+                <i className={`layout-slideshow-adjacent-chevron ${chevronClass}`}/>
             </span>
+
             {target && (
-                <span className="layout-slideshow-adjacent-button-label">
-                    {label}
+                <span className="layout-slideshow-adjacent-card"
+                      aria-hidden="true">
+                    <span className="layout-slideshow-adjacent-card-icon">
+                        <i className={link?.faIcon || chevronClass}/>
+                    </span>
+                    <span className="layout-slideshow-adjacent-card-text">
+                        <span className="layout-slideshow-adjacent-card-eyebrow">
+                            {directionLabel}
+                            {position && (
+                                <span className="layout-slideshow-adjacent-card-position">
+                                    {position.index}/{position.count}
+                                </span>
+                            )}
+                        </span>
+                        <span className="layout-slideshow-adjacent-card-label">{label}</span>
+                    </span>
                 </span>
             )}
         </button>

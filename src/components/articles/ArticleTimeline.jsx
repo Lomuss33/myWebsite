@@ -176,6 +176,107 @@ function buildEducationTimelinePath(listElement) {
  * @return {JSX.Element}
  * @constructor
  */
+const RAIL_RULE_HOSTS = [
+    {selector: ".article-timeline-item-info-for-timelines-header-title", pseudo: "::after"},
+    {selector: ".article-timeline-item-info-for-timelines-body", pseudo: "::before"},
+    // The vertical divider between metadata and actions takes the rail colour
+    // at the same height, so it samples the gradient at the rail's x.
+    {selector: ".article-timeline-item-info-preview-footer--meta-end", pseudo: "::before", atRail: true}
+]
+
+/** Space kept between the metadata text and a circle beside it, in px. */
+const META_CIRCLE_GAP_PX = 10
+
+function _setStyleVar(element, name, value) {
+    if(element.style.getPropertyValue(name) !== value)
+        element.style.setProperty(name, value)
+}
+
+/**
+ * Writings separators take their colour from the rail where they meet it.
+ * The rail is the entry frame's border, painted with --timeline-writing-gradient
+ * across the frame's border box. Each separator paints the same gradient, sized
+ * to that box and offset by the separator's position inside it, so every pixel
+ * of the line matches the rail colour at the same point.
+ *
+ * The metadata row can sit beside the entry's circle (when the title is short
+ * of the circle's height). It is then inset by exactly how far the circle
+ * reaches into it, plus a gap, via --meta-circle-inset on the band.
+ * @param {HTMLElement} listElement
+ */
+function mapRailRules(listElement) {
+    listElement.querySelectorAll(":scope > li.article-timeline-item").forEach(item => {
+        const frame = item.querySelector(".article-timeline-item-content")
+        if(!frame)
+            return
+
+        const frameRect = frame.getBoundingClientRect()
+        // Layout px; the rects also carry any transform (section transitions).
+        const scale = frame.offsetWidth ? frameRect.width / frame.offsetWidth : 1
+        if(!scale)
+            return
+
+        const frameStyle = getComputedStyle(frame)
+        const borderLeft = parseFloat(frameStyle.borderLeftWidth) || 0
+        const borderRight = parseFloat(frameStyle.borderRightWidth) || 0
+        const railX = borderRight >= borderLeft ?
+            frame.offsetWidth - borderRight / 2 :
+            borderLeft / 2
+        const size = `${frame.offsetWidth}px ${frame.offsetHeight}px`
+
+        RAIL_RULE_HOSTS.forEach(({selector, pseudo, atRail}) => {
+            const host = frame.querySelector(selector)
+            if(!host)
+                return
+
+            const rule = getComputedStyle(host, pseudo)
+            const left = parseFloat(rule.left)
+            const top = parseFloat(rule.top)
+            if(!Number.isFinite(left) || !Number.isFinite(top))
+                return
+
+            const hostRect = host.getBoundingClientRect()
+            const x = atRail ?
+                railX - (parseFloat(rule.width) || 0) / 2 :
+                (hostRect.left - frameRect.left) / scale + host.clientLeft + left
+            const y = (hostRect.top - frameRect.top) / scale + host.clientTop + top
+            _setStyleVar(host, "--rail-rule-size", size)
+            _setStyleVar(host, "--rail-rule-position", `${(-x).toFixed(1)}px ${(-y).toFixed(1)}px`)
+        })
+
+        _fitMetaBesideCircle(item, frame, scale)
+    })
+    listElement.dataset.railRules = "mapped"
+}
+
+function _fitMetaBesideCircle(item, frame, scale) {
+    const band = frame.querySelector(".article-timeline-item-info-for-timelines-header-meta-band")
+    const list = band?.querySelector(":scope > ul")
+    const circle = item.querySelector(".article-timeline-item-avatar-wrapper > *")
+    if(!band || !list || !circle)
+        return
+
+    const bandRect = band.getBoundingClientRect()
+    const listRect = list.getBoundingClientRect()
+    const circleRect = circle.getBoundingClientRect()
+    let inset = 0
+    if(circleRect.width > 0 && listRect.height > 0) {
+        const radius = circleRect.width / 2 + META_CIRCLE_GAP_PX * scale
+        const cx = circleRect.left + circleRect.width / 2
+        const cy = circleRect.top + circleRect.height / 2
+        const dy = cy < listRect.top ? listRect.top - cy : (cy > listRect.bottom ? cy - listRect.bottom : 0)
+        if(dy < radius) {
+            const halfChord = Math.sqrt(radius * radius - dy * dy)
+            const circleOnRight = cx > bandRect.left + bandRect.width / 2
+            inset = circleOnRight ?
+                bandRect.right - (cx - halfChord) :
+                (cx + halfChord) - bandRect.left
+        }
+    }
+
+    _setStyleVar(band, "--meta-circle-inset", `${Math.max(0, inset / scale).toFixed(1)}px`)
+}
+
 function ArticleTimeline({ dataWrapper, id }) {
     const [selectedItemCategoryId, setSelectedItemCategoryId] = useState(null)
     const isMyArtTimeline = useMemo(() => {
@@ -189,6 +290,7 @@ function ArticleTimeline({ dataWrapper, id }) {
     }, [dataWrapper?.uniqueId])
     const isPhotographyTimeline = dataWrapper?.settings?.timelineVariant === "art-photography"
     const isDigitalExpressionTimeline = dataWrapper?.settings?.timelineVariant === "art-digital-expression"
+    const isWritingsTimeline = Boolean(dataWrapper?.uniqueId?.includes("section-my-writings"))
     const timelineVariantClass = useMemo(() => {
         const timelineVariant = dataWrapper?.settings?.timelineVariant
         return timelineVariant ? `article-timeline--${timelineVariant}` : ""
@@ -207,7 +309,8 @@ function ArticleTimeline({ dataWrapper, id }) {
                                   isExperienceTimeline={isExperienceTimeline}
                                   isEducationTimeline={isEducationTimeline}
                                   isPhotographyTimeline={isPhotographyTimeline}
-                                  isDigitalExpressionTimeline={isDigitalExpressionTimeline}/>
+                                  isDigitalExpressionTimeline={isDigitalExpressionTimeline}
+                                  isWritingsTimeline={isWritingsTimeline}/>
         </Article>
     )
 }
@@ -218,7 +321,7 @@ function ArticleTimeline({ dataWrapper, id }) {
  * @return {JSX.Element}
  * @constructor
  */
-function ArticleTimelineItems({ dataWrapper, selectedItemCategoryId, isMyArtTimeline = false, isExperienceTimeline = false, isEducationTimeline = false, isPhotographyTimeline = false, isDigitalExpressionTimeline = false }) {
+function ArticleTimelineItems({ dataWrapper, selectedItemCategoryId, isMyArtTimeline = false, isExperienceTimeline = false, isEducationTimeline = false, isPhotographyTimeline = false, isDigitalExpressionTimeline = false, isWritingsTimeline = false }) {
     const language = useLanguage()
     const utils = useUtils()
     const viewport = useViewport()
@@ -508,6 +611,36 @@ function ArticleTimelineItems({ dataWrapper, selectedItemCategoryId, isMyArtTime
             cleanupAvatarMotion()
         }
     }, [isExperienceTimeline, isEducationTimeline, visibleItemWrappers.length, visibleItemCount, selectedItemCategoryId, expandedEducationItemIds])
+
+    useLayoutEffect(() => {
+        const listElement = listRef.current
+        if(!isWritingsTimeline || !listElement)
+            return
+
+        let frame = 0
+        const schedule = () => {
+            if(frame)
+                return
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                mapRailRules(listElement)
+            })
+        }
+
+        mapRailRules(listElement)
+        document.fonts?.ready?.then(schedule)
+        window.addEventListener("resize", schedule)
+        const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null
+        resizeObserver?.observe(listElement)
+        listElement.querySelectorAll(":scope > li.article-timeline-item .article-timeline-item-content")
+            .forEach(frameElement => resizeObserver?.observe(frameElement))
+
+        return () => {
+            cancelAnimationFrame(frame)
+            window.removeEventListener("resize", schedule)
+            resizeObserver?.disconnect()
+        }
+    }, [isWritingsTimeline, visibleItemCount, selectedItemCategoryId])
 
     useLayoutEffect(() => {
         if(!isMyArtTimeline)

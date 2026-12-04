@@ -42,6 +42,11 @@
                 --timeline-frame-padding: 1rem clamp(1.15rem, 1.55vw, 1.4rem);
             }
 
+            li.article-timeline-item {
+                // Horizontal part of the frame padding above (see ArticleTimeline.scss).
+                --writing-text-inset-x: clamp(1.15rem, 1.55vw, 1.4rem);
+            }
+
             div.article-timeline-item-info-for-timelines-header {
                 gap: 0.42rem;
             }

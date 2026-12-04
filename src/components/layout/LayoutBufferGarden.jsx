@@ -330,6 +330,10 @@ function drawSpecks(context, state, regionIndex, time) {
         const region = state.regions[regionIndex]
         const x = region.x + speck.xFactor * region.width
         const y = region.y + speck.yFactor * region.height
+        // The longest stem extends six pixels on either side of its centre.
+        if(y < state.renderTop - 8 || y > state.renderTop + state.renderHeight + 8)
+            continue
+
         const twinkle = 0.72 + Math.sin(time * speck.flickerSpeed + speck.phaseOffset) * 0.28
 
         context.globalAlpha = speck.alpha * twinkle
@@ -546,7 +550,13 @@ function drawFrame(context, state, timestamp) {
         for(let index = 0; index < state.flowers.length; index += 1) {
             const flower = state.flowers[index]
 
-            if(flower.regionIndex === regionIndex)
+            if(flower.regionIndex !== regionIndex)
+                continue
+
+            // Include the full rotated fall/drift envelope of detached petals.
+            const y = region.y + flower.yFactor * region.height
+            const margin = flower.radius * 12 + 2
+            if(y >= state.renderTop - margin && y <= state.renderTop + state.renderHeight + margin)
                 drawFlower(context, flower, region, time, timeScale, state.isLightTheme)
         }
 
@@ -584,6 +594,7 @@ function LayoutBufferGarden() {
             dpr: 1,
             width: 0,
             height: 0,
+            renderTop: 0,
             renderHeight: 0,
             layoutKey: "",
             regions: [],
@@ -740,6 +751,7 @@ function LayoutBufferGarden() {
                 }
             }
 
+            state.renderTop = measurements.renderTop
             state.renderHeight = measurements.renderHeight
             drawFrame(context, state, performance.now())
             canvas.style.visibility = measurements.renderHeight > 0 ? "visible" : "hidden"

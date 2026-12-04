@@ -309,6 +309,33 @@ div.startup-guide-overlay {
         );
 }
 
+// First-load intro boost: a full-strength copy of the veil stacked on top.
+// It starts opaque under the loading cover (data-intro) and fades out over 3 s
+// once the cover has gone, easing the combined veil from opaque to normal.
+// Only its opacity animates, so the compositor runs it however busy the page is.
+div.startup-guide-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at var(--spotlight-x) var(--spotlight-y),
+            rgb(var(--startup-guide-veil-rgb) / 0) 0,
+            rgb(var(--startup-guide-veil-rgb) / 0) calc(var(--spotlight-radius) - 6px),
+            rgb(var(--startup-guide-veil-rgb) / var(--startup-guide-veil-soft)) calc(var(--spotlight-radius) + 14px),
+            rgb(var(--startup-guide-veil-rgb)) calc(var(--spotlight-radius) + 74px)
+        );
+    opacity: 0;
+    transition: opacity 3s cubic-bezier(0.45, 0, 0.55, 1);
+    will-change: opacity;
+}
+
+div.startup-guide-root[data-intro] div.startup-guide-overlay::after {
+    opacity: 1;
+    transition: none;
+}
+
 div.startup-guide-overlay-label {
     position: absolute;
     z-index: 2;
@@ -504,6 +531,18 @@ div.startup-guide-root[data-layout="mobile"] div.startup-guide-overlay {
         background: rgb(var(--startup-guide-veil-rgb) / var(--startup-guide-veil-strength));
         filter: blur(var(--startup-guide-shade-blur, 24px));
         pointer-events: none;
+    }
+
+    // Intro boost follows the same silhouette at full strength.
+    &::after {
+        inset: auto;
+        left: var(--startup-guide-shade-left, -72px);
+        top: var(--startup-guide-shade-top, 160px);
+        width: var(--startup-guide-shade-width, calc(100vw + 144px));
+        height: var(--startup-guide-shade-height, calc(100svh - 224px));
+        border-radius: 50% / calc(var(--startup-guide-shade-blur, 24px) * 3);
+        background: rgb(var(--startup-guide-veil-rgb));
+        filter: blur(var(--startup-guide-shade-blur, 24px));
     }
 }
 

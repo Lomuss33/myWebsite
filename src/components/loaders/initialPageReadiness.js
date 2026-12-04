@@ -6,7 +6,7 @@
  *     no Suspense placeholder left),
  *  2. web fonts have settled, so text no longer reflows,
  *  3. every visible image intersecting the viewport has loaded and decoded,
- *     or failed into its error fallback. Hidden images and images marked
+ *     or failed into its error fallback. The image cache and images marked
  *     `data-preloader-optional` (e.g. covered stacked cards) are skipped.
  *
  * Below-the-fold images stay lazy. Callers own the overall time limit.
@@ -16,8 +16,13 @@ const READY_SECTION_SELECTOR = "section.section-shown"
 const PAGE_READY_SELECTOR = ".section-content-page-ready"
 const PLACEHOLDER_SELECTOR = ".section-loading-placeholder"
 const EXCLUDED_IMAGE_SCOPE = ".preloader-window"
-/** Opt-out for images that are mounted in view but covered, e.g. stacked cards. */
-const OPTIONAL_IMAGE_SELECTOR = "[data-preloader-optional]"
+/**
+ * Images never part of the first view: covered stacked cards opt out with
+ * data-preloader-optional; the hidden image cache only prefetches.
+ * (Visibility is not checked: the whole page is visibility:hidden while the
+ * cover holds, yet still lays out and loads.)
+ */
+const OPTIONAL_IMAGE_SELECTOR = "[data-preloader-optional], .layout-image-cache"
 const FONT_WAIT_LIMIT_MS = 2500
 const MAX_IMAGE_PASSES = 3
 
@@ -113,10 +118,6 @@ function _getVisibleImages() {
 
     return Array.from(document.images).filter((image) => {
         if(image.closest(EXCLUDED_IMAGE_SCOPE) || image.closest(OPTIONAL_IMAGE_SELECTOR))
-            return false
-
-        // Hidden cache/prefetch images are not part of what the visitor sees.
-        if(window.getComputedStyle(image).visibility !== "visible")
             return false
 
         const rect = image.getBoundingClientRect()

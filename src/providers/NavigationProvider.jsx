@@ -14,6 +14,9 @@ import {useViewport, getViewportScrollPosition} from "./ViewportProvider.jsx"
 import {useUtils} from "../hooks/utils.js"
 import {preloadSectionArticles} from "../components/sections/SectionBody.jsx"
 
+/** Longest the first section waits for its article code before mounting anyway. */
+const INITIAL_SECTION_CODE_WAIT_MS = 4000
+
 function NavigationProvider({ children, sections, categories }) {
     const language = useLanguage()
     const location = useLocation()
@@ -293,9 +296,14 @@ function NavigationProvider({ children, sections, categories }) {
     }, [location.getActiveSection()?.id])
 
     /**
-     * Seed the first visible section immediately, without a transition. It
-     * renders underneath the preloader, which lifts once this page is ready
-     * (see Preloader.jsx), so visitors never see a second loading state.
+     * Seed the first visible section without a transition. It renders
+     * underneath the preloader, which lifts once this page is ready (see
+     * Preloader.jsx), so visitors never see a second loading state.
+     *
+     * Its article code is fetched first, so the section mounts in one pass
+     * without suspending: a Suspense retry render can be starved by frequent
+     * updates on slow devices, leaving the placeholder up for seconds. A
+     * failing or very slow chunk falls back to the normal Suspense path.
      */
     useEffect(() => {
         const locationSection = location.getActiveSection()
@@ -305,10 +313,22 @@ function NavigationProvider({ children, sections, categories }) {
         if(targetSection || nextSection)
             return
 
-        _setTransitionEnabled(true)
-        _setTargetSectionState(locationSection)
-        _updateLinks(locationSection, locationSection.category)
-        preloadSectionArticles(locationSection)
+        let isCancelled = false
+        const seed = () => {
+            if(isCancelled || targetSectionRef.current || nextSectionRef.current)
+                return
+            _setTransitionEnabled(true)
+            _setTargetSectionState(locationSection)
+            _updateLinks(locationSection, locationSection.category)
+        }
+
+        const fallbackTimer = window.setTimeout(seed, INITIAL_SECTION_CODE_WAIT_MS)
+        preloadSectionArticles(locationSection).then(seed)
+
+        return () => {
+            isCancelled = true
+            window.clearTimeout(fallbackTimer)
+        }
     }, [location.getActiveSection()?.id, targetSection?.id, nextSection?.id])
 
     /** @listens !nextSection && scheduledNextSection **/

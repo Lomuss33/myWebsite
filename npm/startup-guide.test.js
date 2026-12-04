@@ -54,7 +54,7 @@ function harness() {
             resolveDesktopClearEdge, applyGuideLighting, applyLabelPosition, applyNavigationCueGeometry,
             canShowGuide, scheduleGeometryUpdate, observeDomChanges, syncHomeState, syncTargetObservers,
             beginGuideRun, waitForDuration, waitForNextFrame, destroyController, completeGuideShow,
-            recordGuideAppearance, scheduleInactivityReplay}
+            recordGuideAppearance, scheduleInactivityReplay, showGuideUnderCover, isFirstLoadCoverUp}
     `, context)
     const state = context.api.createController()
     state.isHomeActive = true
@@ -505,4 +505,75 @@ await check('destroying the controller cancels real animation waits and all trac
     assert.ok([...h.listeners.values()].every(list => list.length === 0))
     await h.to(20000)
     assert.equal(h.shows(), 0)
+})
+
+function coverHarness() {
+    const h = harness()
+    const classes = new Set()
+    let coverPresent = true
+    h.context.document.body = {classList: {contains: name => classes.has(name)}}
+    h.context.document.querySelector = selector => selector === '.preloader-window' ? (coverPresent ? {} : null) : null
+    h.reveal = () => {
+        coverPresent = false
+        classes.add('body-app-revealed')
+        h.observers.filter(observer => !observer.disconnected).forEach(observer => observer.callback([]))
+    }
+    return h
+}
+
+function fakeRoot() {
+    const attributes = new Set(), properties = new Map()
+    return {
+        attributes, properties,
+        toggleAttribute(name, force) { force ? attributes.add(name) : attributes.delete(name) },
+        style: {setProperty: (name, value) => properties.set(name, value)},
+    }
+}
+
+await test('first load: the initial guide is scheduled without delay under the cover', async () => {
+    const h = coverHarness()
+    h.state.hasAttemptedInitialShow = false
+    h.api.scheduleInitialShow(h.state)
+    await h.to(0)
+    assert.equal(h.shows(), 1)
+})
+
+await test('first load: input behind the cover neither dismisses nor cancels the guide', async () => {
+    const h = coverHarness()
+    h.state.hasAttemptedInitialShow = false
+    h.fire('focusin')
+    h.fire('keydown')
+    h.fire('mousemove', {clientX: 10, clientY: 10})
+    h.fire('mousemove', {clientX: 400, clientY: 400})
+    assert.equal(h.state.initialMovementDistance, 0)
+    h.api.scheduleInitialShow(h.state)
+    await h.to(0)
+    assert.equal(h.shows(), 1)
+})
+
+await test('first load: veil starts opaque and is released only after the cover is gone', async () => {
+    const h = coverHarness()
+    const root = fakeRoot()
+    h.state.root = root
+    const run = h.api.beginGuideRun(h.state)
+    h.api.showGuideUnderCover(h.state, {layoutMode: 'desktop'}, {x: 90, y: 300, radius: 60}, run)
+    assert.ok(root.attributes.has('data-intro'))
+    assert.equal(root.properties.get('--startup-guide-opacity'), '1')
+    assert.equal(h.state.isVisible, true)
+    h.frame()
+    assert.ok(root.attributes.has('data-intro'), 'stays opaque while the cover holds')
+    h.reveal()
+    for(let i = 0; i < 5; i++) await Promise.resolve()
+    h.frame()
+    assert.ok(!root.attributes.has('data-intro'), 'veil eases to normal after the reveal')
+})
+
+await test('without a cover the normal 1.1-second initial delay applies', async () => {
+    const h = harness()
+    h.state.hasAttemptedInitialShow = false
+    h.api.scheduleInitialShow(h.state)
+    await h.to(1099)
+    assert.equal(h.shows(), 0)
+    await h.to(1100)
+    assert.equal(h.shows(), 1)
 })

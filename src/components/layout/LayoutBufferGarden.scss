@@ -9,6 +9,12 @@ canvas.layout-buffer-garden {
     z-index: 0;
     pointer-events: none;
     opacity: 1;
+    transition: opacity 1.2s ease-out;
+}
+
+// Not drawn until the first-load cover has gone; then it fades in.
+body:not(.body-app-revealed) canvas.layout-buffer-garden {
+    opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

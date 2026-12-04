@@ -1,7 +1,12 @@
 import {startupGuideLabels} from "../data/startupGuideI18n.js"
 import {renderStartupGuideCaption} from "./startupGuideCaption.js"
 
+// Preloader.jsx sets this once the first page is ready, while its cover still
+// holds, so the guide can be in place before the cover opens.
 const APP_READY_CLASS = "body-theme"
+// Set by Preloader.jsx once the first-load cover is fully gone.
+const APP_REVEALED_CLASS = "body-app-revealed"
+const COVER_SELECTOR = ".preloader-window"
 const HOME_SECTION_SELECTOR = "section#section-about.section-shown"
 const STORAGE_PREFERENCES_KEY = "storage-preferences"
 const DESKTOP_TARGET_SELECTOR = ".nav-tools"
@@ -31,7 +36,9 @@ const INITIAL_MOVEMENT_THRESHOLD_PX = 28
 const DESKTOP_RAIL_CLEARANCE_PX = 16
 const DESKTOP_RAIL_FADE_PX = 40
 
-const FADE_IN_MS = 140
+// Long enough for the veil to settle in rather than flash over the fresh page.
+const FADE_IN_MS = 420
+const FADE_IN_EASING = "cubic-bezier(0.22, 1, 0.36, 1)"
 const TRAVEL_MS = 650
 const FADE_OUT_MS = 160
 const AMBIENT_START_DIP_MS = 900
@@ -116,9 +123,14 @@ async function startController(state) {
     if(!isAppReady || state.destroyed)
         return destroyController(state)
 
-    const isDocumentComplete = await waitForDocumentComplete(state)
-    if(!isDocumentComplete || state.destroyed)
-        return destroyController(state)
+    // Under the first-load cover the page is already verified ready (content,
+    // fonts, visible images); waiting for unrelated eager images would make the
+    // guide miss the reveal. Geometry is re-measured as layout settles.
+    if(!isFirstLoadCoverUp()) {
+        const isDocumentComplete = await waitForDocumentComplete(state)
+        if(!isDocumentComplete || state.destroyed)
+            return destroyController(state)
+    }
 
     registerGlobalListeners(state)
     observeDomChanges(state)
@@ -362,7 +374,7 @@ function scheduleInitialShow(state) {
 
         await showGuide(state)
         scheduleInactivityReplay(state)
-    }, INITIAL_SHOW_DELAY_MS)
+    }, isFirstLoadCoverUp() ? 0 : INITIAL_SHOW_DELAY_MS)
 }
 
 function scheduleInactivityReplay(state, { restart = false } = {}) {
@@ -390,7 +402,8 @@ function scheduleInactivityReplay(state, { restart = false } = {}) {
 }
 
 function handleMouseMove(state, event) {
-    if(!state.isHomeActive)
+    // Movement over the loading cover is not interaction with the page.
+    if(!state.isHomeActive || isFirstLoadCoverUp())
         return
 
     const point = { x: event.clientX, y: event.clientY }
@@ -409,7 +422,8 @@ function handleMouseMove(state, event) {
 }
 
 function handleInteraction(state, { dismissVisibleGuide, replayDelayMs = null, restartReplay = true, keepLaterReplay = false }) {
-    if(state.destroyed || !state.isHomeActive || state.isPaused)
+    // Focus and input events behind the loading cover are not visitor actions.
+    if(state.destroyed || !state.isHomeActive || state.isPaused || isFirstLoadCoverUp())
         return
     if(dismissVisibleGuide && !state.hasAttemptedInitialShow)
         state.initialMovementDistance = INITIAL_MOVEMENT_THRESHOLD_PX + 1
@@ -479,12 +493,17 @@ async function showGuide(state) {
     applyGuideLighting(state, guideTargets)
     applyLabelPosition(state, guideTargets, finalSpotlight)
 
+    if(isFirstLoadCoverUp()) {
+        showGuideUnderCover(state, guideTargets, finalSpotlight, run)
+        return
+    }
+
     applySpotlight(state, startSpotlight)
     if(!await waitForNextFrame(state, run))
         return
 
     recordGuideAppearance(state)
-    setOverlayOpacityTransition(state, FADE_IN_MS, "ease-out")
+    setOverlayOpacityTransition(state, FADE_IN_MS, FADE_IN_EASING)
 
     if(useSimpleFade) {
         applySpotlight(state, {
@@ -531,6 +550,56 @@ async function showGuide(state) {
     if(!useSimpleFade)
         startAmbientMotion(state, guideTargets)
 
+}
+
+/**
+ * First load: the guide is fully in place, with an opaque veil, before the
+ * loading cover opens. Once the cover is gone the veil eases to its normal
+ * strength: data-intro is released and the full-strength boost layer
+ * (.startup-guide-overlay::after) fades its opacity out on the compositor.
+ */
+function showGuideUnderCover(state, guideTargets, finalSpotlight, run) {
+    state.root.toggleAttribute("data-intro", true)
+    setOverlayOpacityTransition(state, 0, "linear")
+    applySpotlight(state, {
+        ...finalSpotlight,
+        opacity: 1,
+    })
+    recordGuideAppearance(state)
+    completeGuideShow(state)
+
+    waitForFirstLoadReveal(state).then(() => {
+        if(!isGuideRunActive(state, run) || !state.root)
+            return
+        // Let the revealed frame paint at full strength before easing. Ambient
+        // spotlight motion runs on the main thread, so it also waits for the
+        // reveal instead of competing with the loader behind the cover.
+        requestAnimationFrame(() => state.root?.toggleAttribute("data-intro", false))
+        if(guideTargets.layoutMode !== "mobile")
+            startAmbientMotion(state, guideTargets)
+    })
+}
+
+function isFirstLoadCoverUp() {
+    return Boolean(document.querySelector?.(COVER_SELECTOR) &&
+        !document.body?.classList?.contains(APP_REVEALED_CLASS))
+}
+
+function waitForFirstLoadReveal(state) {
+    if(!isFirstLoadCoverUp())
+        return Promise.resolve()
+
+    return new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+            if(isFirstLoadCoverUp())
+                return
+            observer.disconnect()
+            state.observers.delete(observer)
+            resolve()
+        })
+        state.observers.add(observer)
+        observer.observe(document.body, { attributes: true, attributeFilter: ["class"] })
+    })
 }
 
 function completeGuideShow(state) {

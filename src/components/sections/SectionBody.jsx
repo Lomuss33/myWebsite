@@ -1,4 +1,4 @@
-import React, {lazy, useEffect, useMemo} from 'react'
+import React, {lazy, useEffect, useMemo, useState} from 'react'
 import {useParser} from "../../hooks/parser.js"
 import ArticleNotFound from "../articles/ArticleNotFound.jsx"
 import SectionDecorationBand from "./SectionDecorationBand.jsx"
@@ -53,50 +53,61 @@ const ARTICLE_LOADERS = {
     ArticleWebArt: _loadArticleWebArt
 }
 
-const ARTICLE_COMPONENTS = {
-    ArticleArtistSpotlight: lazy(_loadArticleArtistSpotlight),
-    ArticleCards: lazy(_loadArticleCards),
-    ArticleComplaintForm: lazy(_loadArticleComplaintForm),
-    ArticleContactForm: lazy(_loadArticleContactForm),
-    ArticleDataProbe: lazy(_loadArticleDataProbe),
-    ArticleFeature: lazy(_loadArticleFeature),
-    ArticleFacts: lazy(_loadArticleFacts),
-    ArticleFallingWords: lazy(_loadArticleFallingWords),
-    ArticleInfoList: lazy(_loadArticleInfoList),
-    ArticleLocationCompare: lazy(_loadArticleLocationCompare),
-    ArticleLookAtThisGraph: lazy(_loadArticleLookAtThisGraph),
-    ArticleInlineList: lazy(_loadArticleInlineList),
-    ArticleManuscript: lazy(_loadArticleManuscript),
-    ArticleNameOrigins: lazy(_loadArticleNameOrigins),
-    ArticlePortfolio: lazy(_loadArticlePortfolio),
-    ArticleSkills: lazy(_loadArticleSkills),
-    ArticleStack: lazy(_loadArticleStack),
-    ArticleTestimonials: lazy(_loadArticleTestimonials),
-    ArticleText: lazy(_loadArticleText),
-    ArticleThread: lazy(_loadArticleThread),
-    ArticleTimeline: lazy(_loadArticleTimeline),
-    ArticleSecretPearls: lazy(_loadArticleSecretPearls),
-    ArticleWebArt: lazy(_loadArticleWebArt)
+/** Article modules that have finished loading, by component name. */
+const loadedArticleModules = new Map()
+const pendingArticleModules = new Map()
+
+function loadArticleModule(componentName) {
+    if(loadedArticleModules.has(componentName))
+        return Promise.resolve(loadedArticleModules.get(componentName))
+    if(pendingArticleModules.has(componentName))
+        return pendingArticleModules.get(componentName)
+
+    const loader = ARTICLE_LOADERS[componentName]
+    if(!loader)
+        return Promise.resolve(null)
+
+    const pending = loader().then((module) => {
+        loadedArticleModules.set(componentName, module)
+        return module
+    }).finally(() => {
+        pendingArticleModules.delete(componentName)
+    })
+    pendingArticleModules.set(componentName, pending)
+    return pending
 }
 
-const preloadedArticleComponents = new Set()
+/**
+ * Like React.lazy, but renders synchronously once the module is loaded. A lazy
+ * component always suspends on its first render, and that Suspense retry can be
+ * starved by frequent updates elsewhere on slow devices, so a section whose
+ * articles were preloaded must not suspend at all. Each instance keeps the
+ * component it started with, so a late load never remounts an article.
+ */
+function createArticleComponent(componentName) {
+    const LazyArticle = lazy(() => loadArticleModule(componentName))
+
+    function Article(props) {
+        const [Component] = useState(() => loadedArticleModules.get(componentName)?.default || LazyArticle)
+        return <Component {...props}/>
+    }
+
+    Article.displayName = `Article(${componentName})`
+    return Article
+}
+
+const ARTICLE_COMPONENTS = Object.fromEntries(
+    Object.keys(ARTICLE_LOADERS).map((componentName) => [componentName, createArticleComponent(componentName)])
+)
 
 function preloadArticleComponent(componentName) {
-    const loader = ARTICLE_LOADERS[componentName]
-    if(!loader || preloadedArticleComponents.has(componentName))
-        return
-
-    preloadedArticleComponents.add(componentName)
-    loader().catch(() => {
-        preloadedArticleComponents.delete(componentName)
-    })
+    return loadArticleModule(componentName).catch(() => null)
 }
 
+/** Starts loading a section's article code; resolves when all of it has arrived (or failed). */
 export function preloadSectionArticles(section) {
     const articles = Array.isArray(section?.data?.articles) ? section.data.articles : []
-    for(const article of articles) {
-        preloadArticleComponent(article?.component)
-    }
+    return Promise.all(articles.map((article) => preloadArticleComponent(article?.component)))
 }
 
 function _scheduleIdleWork(work, timeoutMs = 900) {

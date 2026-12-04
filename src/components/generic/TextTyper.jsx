@@ -4,6 +4,7 @@ import { measureNaturalWidth, prepareWithSegments } from "@chenglou/pretext"
 import Animable from "../capabilities/Animable.jsx"
 import {useUtils} from "../../hooks/utils.js"
 import {useNavigation} from "../../providers/NavigationProvider.jsx"
+import {isAppRevealed} from "../../hooks/appReveal.js"
 
 const EMOJI_POOL = [
     "\u{1F423}", "\u{1F97A}", "\u{1F337}", "\u2728", "\u{1F389}", "\u{1F6E0}\uFE0F", "\u{1F4A1}", "\u{1F50C}", "\u{1F5A5}\uFE0F", "\u2328\uFE0F",
@@ -147,6 +148,11 @@ function TextTyper({ strings, id, typingSpeed = 0.11, deletingSpeed = 0.015, dis
     }
 
     const _update = (event) => {
+        // Hold on the first frame until the loading cover has gone: visitors see
+        // the typing from its first letter, and no renders compete with the load.
+        if(!isAppRevealed())
+            return
+
         if(!parsedStrings || !parsedStrings.length) {
             _reset()
             return

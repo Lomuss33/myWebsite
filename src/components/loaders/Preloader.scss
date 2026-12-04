@@ -1,20 +1,39 @@
 @use "../../styles/extend" as *;
 
-// Animatable radius for the exit "iris" that opens the cover from its centre.
-@property --preloader-reveal-radius {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-$preloader-exit-duration: 0.74s;
-$preloader-exit-easing: cubic-bezier(0.55, 0, 0.2, 1);
+// Everything visitors watch here animates only transform/opacity, so it runs on
+// the compositor and stays smooth while the page mounts underneath. Each
+// element runs at most one animation per property, so Chrome never has to fall
+// back to the main thread.
+//
+// Entrance (pure CSS, from the first paint):
+//   title fades up, belt rises in, the worker drops onto the belt leaning a
+//   little, lands with a squash, and that lean releases into a steady rock.
+// Exit choreography (keep EXIT_TIME_MS in Preloader.jsx in sync, ~1.4s):
+//   0-240ms     title and worker step away
+//   60-1000ms   we fly into the middle of the belt: it zooms ~56x around its
+//               centre while its yellow glare blooms, until the stripes and the
+//               balls rolling through are larger than the screen
+//   960-1360ms  inside the belt, the cover fades onto the page
+// The zoom is eased in log space (keyframes below), so it accelerates and then
+// lands softly instead of exploding at the end.
+$preloader-zoom-delay: 60ms;
+$preloader-zoom-duration: 940ms;
+$preloader-fade-delay: 960ms;
+$preloader-fade-duration: 400ms;
+$preloader-glow: $primary;
 
 div.preloader-window {
+    // Palette. index.html applies the saved theme before the first paint, so
+    // the cover matches the page (and the guide veil) it opens onto.
+    --preloader-bg: #{$loader-background};
+    --preloader-ink: #{$loader-contrast};
+    --preloader-glow: #{$preloader-glow};
+    --preloader-glow-core: #fffbe8;
+    --preloader-glow-bloom: 35%;
+
     position: fixed;
     z-index: $z-index-loader;
-    background-color: $loader-background;
-    color: $loader-contrast;
+    color: var(--preloader-ink);
     // The page renders underneath while loading; keep it out of reach until revealed.
     pointer-events: auto;
     touch-action: none;
@@ -29,64 +48,153 @@ div.preloader-window {
     align-items: center;
     justify-content: center;
     padding: 20px;
+    overflow: hidden;
+    background-color: var(--preloader-bg);
 }
 
+// Light theme: paper-light cover, dark ink and a deeper amber glare whose bloom
+// stays subtle, since a bright glow washes out on a light surface.
+html[data-theme="light"] div.preloader-window {
+    --preloader-bg: #f4f7fb;
+    --preloader-ink: #1b2430;
+    --preloader-glow: #d99a12;
+    --preloader-glow-core: #8a5a00;
+    --preloader-glow-bloom: 18%;
+    --preloader-ground-shadow: rgba(27, 36, 48, 0.22);
+
+    div.pacman-color-variant-loader {
+        --belt-color: #2b3440 !important;
+        --belt-stripe: rgba(0, 0, 0, 0.14);
+    }
+}
+
+// Exit: the title and worker step away, we fly into the belt, then the
+// cover fades onto the page. Input passes through from the first exit frame.
 div.preloader-window-hidden {
     pointer-events: none;
     touch-action: auto;
+    animation: preloader-cover-fade $preloader-fade-duration cubic-bezier(0.33, 0, 0.2, 1) $preloader-fade-delay both;
+
+    div.preloader-window-title {
+        animation: preloader-step-away 240ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    div.preloader-window-worker div.preloader-window-logo {
+        animation: preloader-step-away 220ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    div.preloader-window-machine::before {
+        animation: preloader-cover-fade 200ms linear both;
+    }
+
+    div.pacman {
+        animation: preloader-belt-zoom $preloader-zoom-duration linear $preloader-zoom-delay both;
+    }
+
+    div.pacman::before {
+        animation: preloader-belt-bloom $preloader-zoom-duration ease-out $preloader-zoom-delay both;
+    }
+
+    div.pacman::after {
+        animation: preloader-belt-glare $preloader-zoom-duration ease-in-out $preloader-zoom-delay both;
+    }
 }
 
-// Exit: a soft-edged hole opens from the logo and swallows the cover,
-// revealing the already rendered page beneath it.
-div.preloader-window-iris.preloader-window-hidden {
-    --preloader-reveal-radius: 90vmax;
-    $iris-mask: radial-gradient(
-        circle at 50% 50%,
-        transparent var(--preloader-reveal-radius),
-        #000 calc(var(--preloader-reveal-radius) + 7vmax)
-    );
-    -webkit-mask-image: $iris-mask;
-    mask-image: $iris-mask;
-    opacity: 0;
-    transition:
-        --preloader-reveal-radius $preloader-exit-duration $preloader-exit-easing,
-        opacity 0.2s linear calc(#{$preloader-exit-duration} - 0.2s);
+// The belt zooms around its own centre (the track sits at 50% / 50%).
+div.preloader-window div.pacman {
+    position: relative;
+    transform-origin: 50% 50%;
+    will-change: transform;
+
+    // Yellow bloom around the track; it grows with the zoom into a glare
+    // filling the screen edges.
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        left: calc(var(--gate-width) * 0.6);
+        right: calc(var(--gate-width) * 0.6);
+        top: calc(50% - var(--belt-height) / 2);
+        height: var(--belt-height);
+        border-radius: calc(var(--belt-height) / 2);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    &::before {
+        box-shadow:
+            0 0 calc(var(--size) * 0.06) calc(var(--size) * 0.015) var(--preloader-glow),
+            0 0 calc(var(--size) * 0.3) calc(var(--size) * 0.06) color-mix(in srgb, var(--preloader-glow) var(--preloader-glow-bloom), transparent);
+    }
+
+    // Warm light inside the belt, over the stripes and balls.
+    &::after {
+        z-index: 1;
+        background: radial-gradient(closest-side,
+            color-mix(in srgb, var(--preloader-glow-core) 45%, transparent),
+            color-mix(in srgb, var(--preloader-glow) 22%, transparent) 60%,
+            transparent);
+    }
 }
 
-div.preloader-window-fade.preloader-window-hidden {
-    opacity: 0;
-    transition: opacity 0.45s ease-in-out;
+@keyframes preloader-step-away {
+    to { opacity: 0; transform: translateY(-6px); }
 }
 
-div.preloader-window-content {
-    transition:
-        transform 0.42s cubic-bezier(0.5, 0, 0.75, 0),
-        opacity 0.32s ease-in,
-        filter 0.42s ease-in;
+// Zoom eased in log space: scale = 56 ^ ease-in-out(t). Linear between
+// keyframes, so perceived speed rises and falls smoothly.
+@keyframes preloader-belt-zoom {
+    0%   { transform: scale(1); }
+    10%  { transform: scale(1.104); }
+    20%  { transform: scale(1.469); }
+    30%  { transform: scale(2.293); }
+    40%  { transform: scale(4.018); }
+    50%  { transform: scale(7.483); }
+    60%  { transform: scale(13.938); }
+    70%  { transform: scale(24.427); }
+    80%  { transform: scale(38.129); }
+    90%  { transform: scale(50.747); }
+    100% { transform: scale(56); }
 }
 
-div.preloader-window-hidden div.preloader-window-content {
-    transform: scale(0.86);
-    opacity: 0;
-    filter: blur(3px);
+@keyframes preloader-belt-bloom {
+    0%   { opacity: 0; }
+    35%  { opacity: 1; }
+    100% { opacity: 0.85; }
+}
+
+@keyframes preloader-belt-glare {
+    0%   { opacity: 0; }
+    65%  { opacity: 1; }
+    100% { opacity: 0.55; }
+}
+
+@keyframes preloader-cover-fade {
+    to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     div.preloader-window.preloader-window-hidden {
-        -webkit-mask-image: none;
-        mask-image: none;
         opacity: 0;
-        transition: opacity 0.2s linear;
+        transition: opacity 0.24s linear;
+
+        div.preloader-window-title,
+        div.preloader-window-worker div.preloader-window-logo,
+        div.preloader-window-machine::before,
+        div.pacman,
+        div.pacman::before,
+        div.pacman::after {
+            animation: none;
+        }
     }
 
-    div.preloader-window-hidden div.preloader-window-content {
-        transform: none;
-        filter: none;
-        transition: opacity 0.2s linear;
-    }
-
-    div.preloader-window div.preloader-window-worker {
-        animation: none;
+    div.preloader-window {
+        div.preloader-window-title h5,
+        div.preloader-window-machine div.pacman-wrapper,
+        div.preloader-window-worker,
+        div.preloader-window-worker div.preloader-window-logo {
+            animation: preloader-fade-in 0.3s ease-out both;
+        }
     }
 }
 
@@ -101,6 +209,12 @@ div.preloader-window-content {
 
 div.preloader-window-title {
     margin-bottom: 18px;
+
+    h5 {
+        // Reserve the line before settings deliver the text, so nothing shifts.
+        min-height: 1.25em;
+        animation: preloader-rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
 }
 
 div.preloader-window-machine {
@@ -112,16 +226,33 @@ div.preloader-window-machine {
     position: relative;
 }
 
+@keyframes preloader-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes preloader-rise-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+// Falls under gravity (ease-in) and lands with a squash from the feet,
+// then springs back. Lands at 0.8s, exactly when the rock below starts.
+@keyframes preloader-worker-drop {
+    0%    { opacity: 0; transform: translateY(-42px) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    20%   { opacity: 1; }
+    66.7% { transform: translateY(0) scale(1.08, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    84%   { transform: translateY(0) scale(0.97, 1.03); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100%  { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// The worker falls already leaning (held by the backwards fill), and the
+// rock starts from that lean at rest, the moment it lands: like a pendulum
+// released at its turning point. Sine-like easing with alternate keeps every
+// turn smooth.
 @keyframes preloader-worker-sway {
-    0% {
-        transform: translateX(-8px) rotate(-8deg);
-    }
-    50% {
-        transform: translateX(8px) rotate(8deg);
-    }
-    100% {
-        transform: translateX(-8px) rotate(-8deg);
-    }
+    from { transform: rotate(-4deg); }
+    to   { transform: rotate(4deg); }
 }
 
 div.preloader-window-worker {
@@ -130,19 +261,14 @@ div.preloader-window-worker {
     justify-content: center;
     min-height: 52px;
     transform-origin: center bottom;
-    animation: preloader-worker-sway 1.8s ease-in-out infinite;
-    transition: 0.3s opacity ease-out, 0.3s transform ease-out;
+    will-change: transform;
+    animation: preloader-worker-sway 1.15s cubic-bezier(0.37, 0, 0.63, 1) 0.8s infinite alternate backwards;
 }
 
-div.preloader-window-worker-hidden {
-    opacity: 0;
-    transform: translateY(-42px) scale(0.9);
-    animation: none;
-    transition: none;
-}
-
-div.preloader-window-worker {
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.2));
+div.preloader-window-worker div.preloader-window-logo {
+    transform-origin: center bottom;
+    will-change: transform, opacity;
+    animation: preloader-worker-drop 0.6s 0.4s both;
 }
 
 div.preloader-window-worker div.preloader-window-logo {
@@ -150,12 +276,34 @@ div.preloader-window-worker div.preloader-window-logo {
     z-index: 2;
 }
 
+// Static ground shadow where the worker stands; the worker sways above it.
+// (A filter on the swaying worker would cost an offscreen pass every frame.)
+div.preloader-window-machine::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    width: 34px;
+    height: 8px;
+    margin-left: -17px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--preloader-ground-shadow, rgba(0, 0, 0, 0.45)), transparent);
+    z-index: 1;
+    animation: preloader-fade-in 0.3s ease-out 0.7s both;
+    pointer-events: none;
+}
+
 div.preloader-window-machine div.pacman-wrapper {
     position: relative;
     z-index: 1;
+    animation: preloader-rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
     margin-top: -18px;
 
     @include media-breakpoint-down(md) {
         margin-top: -14px;
     }
+}
+
+div.preloader-content-unpainted {
+    visibility: hidden;
 }

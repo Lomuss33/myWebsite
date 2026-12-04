@@ -2,7 +2,6 @@ import "./Preloader.scss"
 import React, {useEffect, useState} from 'react'
 import PacMan from "../widgets/PacMan.jsx"
 import Logo from "../widgets/Logo.jsx"
-import {useScheduler} from "../../hooks/scheduler.js"
 import {useUtils} from "../../hooks/utils.js"
 import {useConstants} from "../../hooks/constants.js"
 import {waitForInitialPage} from "./initialPageReadiness.js"
@@ -14,13 +13,19 @@ const PreloaderState = {
     HIDDEN:             { id: 3, key: "hidden" },
 }
 
-/** Keeps the logo entrance from flashing on fast or cached loads. */
-const MIN_DISPLAY_TIME_MS = 1400
-const MIN_DISPLAY_TIME_REDUCED_MS = 300
+/** The animation always plays for at least this long, even on cached loads. */
+const MIN_DISPLAY_TIME_MS = 2000
 /** Never trap visitors behind the cover if a resource hangs. */
 const MAX_DISPLAY_TIME_MS = 8000
-const EXIT_TIME_MS = 760
-const EXIT_TIME_REDUCED_MS = 220
+/** Matches the shutter choreography in Preloader.scss. */
+const EXIT_TIME_MS = 1380
+const EXIT_TIME_REDUCED_MS = 260
+/**
+ * Earliest moment to arm the exit. Arming paints the whole page under the
+ * cover for the first time (a heavy frame); doing it after the worker has
+ * landed keeps that hitch out of the entrance animation.
+ */
+const EARLIEST_ARM_MS = 1150
 
 /**
  * The app renders underneath this cover from the first frame. The cover lifts
@@ -36,6 +41,8 @@ function Preloader({ children, preloaderSettings }) {
     const logoOffset = preloaderSettings?.logoOffset || {}
 
     const [state, setState] = useState(PreloaderState.NONE)
+    /** The page is ready; exit prep (measuring, theming) runs now, while the cover still holds. */
+    const [isExitArmed, setIsExitArmed] = useState(false)
 
     const shouldShowPreloaderWindow = enabled && state.id < PreloaderState.HIDDEN.id
     const isHiding = state.id >= PreloaderState.HIDING.id
@@ -59,7 +66,7 @@ function Preloader({ children, preloaderSettings }) {
         const controller = new AbortController()
         const timers = []
         const startedAt = performance.now()
-        const minDisplayTime = _prefersReducedMotion() ? MIN_DISPLAY_TIME_REDUCED_MS : MIN_DISPLAY_TIME_MS
+        const minDisplayTime = MIN_DISPLAY_TIME_MS
 
         let didReveal = false
         const reveal = () => {
@@ -69,11 +76,24 @@ function Preloader({ children, preloaderSettings }) {
             setState(PreloaderState.HIDING)
         }
 
-        timers.push(window.setTimeout(reveal, MAX_DISPLAY_TIME_MS))
+        timers.push(window.setTimeout(() => {
+            setIsExitArmed(true)
+            // Give the armed render a frame to commit before the exit starts.
+            timers.push(window.setTimeout(reveal, 50))
+        }, MAX_DISPLAY_TIME_MS))
+
+        const arm = () => {
+            setIsExitArmed(true)
+            const remaining = minDisplayTime - (performance.now() - startedAt)
+            timers.push(window.setTimeout(reveal, Math.max(50, remaining)))
+        }
 
         waitForInitialPage(controller.signal).then(() => {
-            const remaining = minDisplayTime - (performance.now() - startedAt)
-            timers.push(window.setTimeout(reveal, Math.max(0, remaining)))
+            const untilArm = EARLIEST_ARM_MS - (performance.now() - startedAt)
+            if(untilArm > 0)
+                timers.push(window.setTimeout(arm, untilArm))
+            else
+                arm()
         }).catch(() => {})
 
         return () => {
@@ -83,15 +103,24 @@ function Preloader({ children, preloaderSettings }) {
     }, [state])
 
     /**
-     * Mark the app as ready the moment the reveal starts, so the page under the
-     * opening cover already wears its theme background.
+     * Theme the page body while it is still covered, so the exit itself only
+     * runs compositor animations and the page beneath is already final.
+     */
+    useEffect(() => {
+        if(!isExitArmed)
+            return
+
+        document.body.classList.add(constants.HTML_CLASSES.bodyAfterLoading)
+        _restoreSectionFocus()
+    }, [isExitArmed])
+
+    /**
      * @listens PreloaderState.HIDING
      */
     useEffect(() => {
         if(state !== PreloaderState.HIDING)
             return
 
-        document.body.classList.add(constants.HTML_CLASSES.bodyAfterLoading)
         const exitTime = _prefersReducedMotion() ? EXIT_TIME_REDUCED_MS : EXIT_TIME_MS
         const timerId = window.setTimeout(() => {
             setState(PreloaderState.HIDDEN)
@@ -107,6 +136,8 @@ function Preloader({ children, preloaderSettings }) {
         if(state !== PreloaderState.HIDDEN)
             return
         document.body.classList.add(constants.HTML_CLASSES.bodyAfterLoading)
+        // Signals the cover is fully gone; the startup guide waits for this.
+        document.body.classList.add(constants.HTML_CLASSES.bodyAppRevealed)
     }, [state])
 
     return (
@@ -114,15 +145,30 @@ function Preloader({ children, preloaderSettings }) {
             {shouldShowPreloaderWindow && (
                 <PreloaderWindow title={title}
                                  logoOffset={logoOffset}
-                                 showElements={true}
                                  isHiding={isHiding}/>
             )}
 
-            <PreloaderContent isCovered={shouldShowPreloaderWindow && !isHiding}>
+            <PreloaderContent isCovered={shouldShowPreloaderWindow}
+                              isPainted={!shouldShowPreloaderWindow || isExitArmed || isHiding}>
                 {children}
             </PreloaderContent>
         </div>
     )
+}
+
+/**
+ * The active section focuses its scroller when shown, but that happens while the
+ * page is still unpainted (visibility: hidden), where focus() is ignored.
+ * Restore it now so desktop keyboard scrolling works right after the reveal.
+ * Mobile layouts never take this focus (see SectionFocusManager).
+ */
+function _restoreSectionFocus() {
+    if(document.documentElement.dataset.layout === "mobile")
+        return
+    if(document.activeElement && document.activeElement !== document.body)
+        return
+
+    document.querySelector("section.section-shown .scrollable")?.focus({preventScroll: true})
 }
 
 function _prefersReducedMotion() {
@@ -130,47 +176,22 @@ function _prefersReducedMotion() {
         Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
 }
 
-/** Registered custom properties let the iris radius animate; otherwise fade. */
-function _supportsIrisReveal() {
-    return typeof window !== "undefined" &&
-        typeof window.CSS?.registerProperty === "function" &&
-        Boolean(window.CSS?.supports?.("mask-image", "radial-gradient(black, transparent)") ||
-            window.CSS?.supports?.("-webkit-mask-image", "radial-gradient(black, transparent)"))
-}
-
-function PreloaderWindow({ title, logoOffset, showElements, isHiding }) {
-    const scheduler = useScheduler()
-    const [isPacManHidden, setIsPacManHidden] = useState(true)
-
-    const [revealClass] = useState(() => _supportsIrisReveal() ?
-        `preloader-window-iris` : `preloader-window-fade`)
+function PreloaderWindow({ title, logoOffset, isHiding }) {
     const hiddenClass = isHiding ?
         `preloader-window-hidden` : ``
 
-    useEffect(() => {
-        if(!showElements) {
-            setIsPacManHidden(true)
-            return
-        }
-
-        scheduler.clearAllWithTag("preloader-pacman")
-        scheduler.schedule(() => {
-            setIsPacManHidden(false)
-        }, 100, "preloader-pacman")
-    }, [showElements])
-
     return (
-        <div className={`preloader-window ${revealClass} ${hiddenClass}`}
+        <div className={`preloader-window ${hiddenClass}`}
              aria-hidden={true}>
+            {/* Exit: we fly into the middle of the belt, then the cover fades onto the page. */}
+            {/* Entrance and loop are pure CSS, so main-thread work never stutters them. */}
             <div className={`preloader-window-content`}>
                 <PreloaderWindowTitle title={title}/>
 
                 <div className={`preloader-window-machine`}>
-                    <PreloaderWorker logoOffset={logoOffset}
-                                     hidden={!showElements}/>
+                    <PreloaderWorker logoOffset={logoOffset}/>
 
-                    <PacMan variant={PacMan.ColorVariants.LOADER}
-                            hidden={isPacManHidden}/>
+                    <PacMan variant={PacMan.ColorVariants.LOADER}/>
                 </div>
             </div>
         </div>
@@ -180,20 +201,16 @@ function PreloaderWindow({ title, logoOffset, showElements, isHiding }) {
 function PreloaderWindowTitle({ title }) {
     return (
         <div className={`preloader-window-title`}>
+            {/* Keyed so the title fades in when settings deliver it, without shifting layout. */}
             <h5 className={`lead-2 mb-0`}
+                key={title}
                 dangerouslySetInnerHTML={{__html: title}}/>
         </div>
     )
 }
 
-function PreloaderWorker({ logoOffset, hidden }) {
+function PreloaderWorker({ logoOffset }) {
     const utils = useUtils()
-    const scheduler = useScheduler()
-
-    const [isHidden, setIsHidden] = useState(true)
-
-    const hiddenClass = isHidden ?
-        `preloader-window-worker-hidden` : ``
 
     const [offsetTop, setOffsetTop] = useState(0)
     const [offsetRight, setOffsetRight] = useState(0)
@@ -210,18 +227,6 @@ function PreloaderWorker({ logoOffset, hidden }) {
             window.removeEventListener('resize', _onResize)
         }
     }, [])
-
-    useEffect(() => {
-        if(hidden) {
-            setIsHidden(true)
-            return
-        }
-
-        scheduler.clearAllWithTag("preloader-window-info")
-        scheduler.schedule(() => {
-            setIsHidden(false)
-        }, 600, "preloader-window-info")
-    }, [hidden])
 
     const _onResize = () => {
         if (!logoOffset)
@@ -242,7 +247,7 @@ function PreloaderWorker({ logoOffset, hidden }) {
     }
 
     return (
-        <div className={`preloader-window-worker ${hiddenClass}`}>
+        <div className={`preloader-window-worker`}>
             <Logo size={3}
                   className={`preloader-window-logo`}
                   style={logoStyle}/>
@@ -250,9 +255,15 @@ function PreloaderWorker({ logoOffset, hidden }) {
     )
 }
 
-function PreloaderContent({ children, isCovered }) {
+/**
+ * While the cover is opaque the page still lays out, loads images and fonts,
+ * but is not painted: its animations would otherwise compete with the loader
+ * for every frame. It is painted once the exit is armed, while the cover still
+ * holds, so the exit's own frames never carry that first full paint.
+ */
+function PreloaderContent({ children, isCovered, isPainted }) {
     return (
-        <div className={`preloader-content`}
+        <div className={`preloader-content ${isPainted ? "" : "preloader-content-unpainted"}`.trim()}
              aria-busy={isCovered || undefined}>
             {children}
         </div>

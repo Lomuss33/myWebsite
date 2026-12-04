@@ -1,5 +1,6 @@
 import "./LayoutBufferGarden.scss"
 import React, {useEffect, useRef} from 'react'
+import {isAppRevealed, whenAppRevealed} from "../../hooks/appReveal.js"
 
 const MIN_VISIBLE_BUFFER_WIDTH = 24
 const NORMAL_TARGET_AREA_PER_FLOWER = 8500
@@ -701,7 +702,7 @@ function LayoutBufferGarden() {
         }
 
         const rebuild = (force = false) => {
-            if(!mounted || paused || contextLost || document.hidden)
+            if(!mounted || paused || contextLost || document.hidden || !isAppRevealed())
                 return
             const active = true
             const measurements = measureRegions()
@@ -750,7 +751,7 @@ function LayoutBufferGarden() {
         }
 
         const scheduleRebuild = (force = false) => {
-            if(!mounted || paused || contextLost || document.hidden || rebuildFrameId !== null)
+            if(!mounted || paused || contextLost || document.hidden || rebuildFrameId !== null || !isAppRevealed())
                 return
 
             rebuildFrameId = window.requestAnimationFrame(() => {
@@ -872,7 +873,12 @@ function LayoutBufferGarden() {
         document.addEventListener("visibilitychange", onVisibilityChange)
         canvas.addEventListener("contextlost", onContextLost)
         canvas.addEventListener("contextrestored", onContextRestored)
-        scheduleRebuild(true)
+        // The garden only decorates: it starts once the loading cover has gone,
+        // so it never competes with the loader, and fades in (see the SCSS).
+        if(isAppRevealed())
+            scheduleRebuild(true)
+        else
+            whenAppRevealed().then(() => scheduleRebuild(true))
 
         return () => {
             mounted = false

@@ -22,6 +22,7 @@ export const useConstants = () => {
     const HTML_CLASSES = {
         bodyNoScroll: "body-no-scroll",
         bodyAfterLoading: "body-theme",
+        bodyAppRevealed: "body-app-revealed",
         imageView: "image-view-img",
         scrollbarDecorator: "scrollbar-decorator",
         textHighlight: "text-primary"

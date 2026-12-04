@@ -24,6 +24,7 @@ Match the description when your wording differs from the aliases. Read the linke
 
 | Feature and purpose | Search names | Contract and owners |
 |---|---|---|
+| First-load cover: the logo animation hides the first page while it renders underneath, then reveals it finished | Preloader, loading animation, loading screen, splash, Pac-Man logo, iris reveal, second loading screen | [First-load cover](architecture/first-load-cover.md) |
 | Home navigation guide: highlights where visitors can navigate and change settings | Explore the edges, explore the sidebar, look around, navigation hint, spotlight, dimmed background | [Startup guide](architecture/startup-guide.md) |
 | Career story rail: dragging an icon changes the story's position | Slider, drag rail, tractor handle, resistance, pull back to center | [Career rail](architecture/drag-interactions.md#career-story-rail) |
 | Home name interactions: pull a lineage or move an animated name through its story | Name origins, tug, names chain, movable word, text flows around name | [Name dragging](architecture/drag-interactions.md#home-name-dragging) |

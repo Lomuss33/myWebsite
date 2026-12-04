@@ -816,6 +816,9 @@ function ArticleFeatureItem({ itemWrapper, imageStyle }) {
                                             aria-hidden={rank !== 0}
                                             style={{"--intro-card-offset": offset, zIndex: [5, 4, 2, 1, 3][rank]}}>
                                     <img src={src} alt={itemWrapper.imageAlt}
+                                         decoding="async"
+                                         fetchPriority={rank === 0 ? "high" : "low"}
+                                         data-preloader-optional={rank !== 0 || undefined}
                                          onError={event => {
                                              const image = event.currentTarget
                                              const fallback = "/images/profile-placeholder.png"

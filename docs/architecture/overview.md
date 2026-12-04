@@ -90,7 +90,7 @@ Primary content and config files:
 
 What they do:
 
-- `settings.json`: languages, themes, feature toggles, preloader, developer flags
+- `settings.json`: languages, themes, feature toggles, preloader ([first-load cover](first-load-cover.md)), developer flags
 - `profile.json`: identity, images, roles, resume path, status, pronunciation data
 - `strings.json`: shared UI strings
 - `categories.json`: top-level navigation categories

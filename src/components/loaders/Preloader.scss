@@ -1,11 +1,23 @@
 @use "../../styles/extend" as *;
 
+// Animatable radius for the exit "iris" that opens the cover from its centre.
+@property --preloader-reveal-radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+$preloader-exit-duration: 0.74s;
+$preloader-exit-easing: cubic-bezier(0.55, 0, 0.2, 1);
+
 div.preloader-window {
     position: fixed;
     z-index: $z-index-loader;
     background-color: $loader-background;
     color: $loader-contrast;
-    pointer-events: none;
+    // The page renders underneath while loading; keep it out of reach until revealed.
+    pointer-events: auto;
+    touch-action: none;
 
     width: 100vw;
     height: 125vh;
@@ -20,10 +32,62 @@ div.preloader-window {
 }
 
 div.preloader-window-hidden {
-    top: -15.5vh;
-    opacity: 0;
-    transition: 0.3s all ease-in;
     pointer-events: none;
+    touch-action: auto;
+}
+
+// Exit: a soft-edged hole opens from the logo and swallows the cover,
+// revealing the already rendered page beneath it.
+div.preloader-window-iris.preloader-window-hidden {
+    --preloader-reveal-radius: 90vmax;
+    $iris-mask: radial-gradient(
+        circle at 50% 50%,
+        transparent var(--preloader-reveal-radius),
+        #000 calc(var(--preloader-reveal-radius) + 7vmax)
+    );
+    -webkit-mask-image: $iris-mask;
+    mask-image: $iris-mask;
+    opacity: 0;
+    transition:
+        --preloader-reveal-radius $preloader-exit-duration $preloader-exit-easing,
+        opacity 0.2s linear calc(#{$preloader-exit-duration} - 0.2s);
+}
+
+div.preloader-window-fade.preloader-window-hidden {
+    opacity: 0;
+    transition: opacity 0.45s ease-in-out;
+}
+
+div.preloader-window-content {
+    transition:
+        transform 0.42s cubic-bezier(0.5, 0, 0.75, 0),
+        opacity 0.32s ease-in,
+        filter 0.42s ease-in;
+}
+
+div.preloader-window-hidden div.preloader-window-content {
+    transform: scale(0.86);
+    opacity: 0;
+    filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div.preloader-window.preloader-window-hidden {
+        -webkit-mask-image: none;
+        mask-image: none;
+        opacity: 0;
+        transition: opacity 0.2s linear;
+    }
+
+    div.preloader-window-hidden div.preloader-window-content {
+        transform: none;
+        filter: none;
+        transition: opacity 0.2s linear;
+    }
+
+    div.preloader-window div.preloader-window-worker {
+        animation: none;
+    }
 }
 
 div.preloader-window-content {

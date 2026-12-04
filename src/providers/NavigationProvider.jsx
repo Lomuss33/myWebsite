@@ -27,7 +27,6 @@ function NavigationProvider({ children, sections, categories }) {
     const [transitionEnabled, setTransitionEnabled] = useState(true)
     const [resettingScrollYTo, setResettingScrollYTo] = useState(null)
     const [shouldForceScrollToTopCount, setShouldForceScrollToTopCount] = useState(0)
-    const [isAppReady, setIsAppReady] = useState(false)
     const transitionEnabledRef = useRef(true)
     const ignoreNextLocationEventRef = useRef(null)
 
@@ -101,31 +100,6 @@ function NavigationProvider({ children, sections, categories }) {
     useEffect(() => {
         _updateLinks(null, null)
     }, [])
-
-    /**
-     * Wait until the preloader has finished before starting the first section transition.
-     * The preloader adds the post-load body class when its exit animation is done.
-     */
-    useEffect(() => {
-        if(typeof document === "undefined" || !document.body) return
-
-        const syncAppReadyState = () => {
-            const bodyAfterLoadingClass = constants.HTML_CLASSES.bodyAfterLoading
-            setIsAppReady(document.body.classList.contains(bodyAfterLoadingClass))
-        }
-
-        syncAppReadyState()
-        if(document.body.classList.contains(constants.HTML_CLASSES.bodyAfterLoading))
-            return
-
-        const observer = new MutationObserver(syncAppReadyState)
-        observer.observe(document.body, {
-            attributes: true,
-            attributeFilter: ["class"]
-        })
-
-        return () => observer.disconnect()
-    }, [constants.HTML_CLASSES.bodyAfterLoading])
 
     /**
      * @listens sections|categories|language.getSelectedLanguage()
@@ -293,9 +267,6 @@ function NavigationProvider({ children, sections, categories }) {
 
     /** @listens location.getActiveSection() **/
     useEffect(() => {
-        if(!isAppReady)
-            return
-
         const locationSection = location.getActiveSection()
         if(!locationSection)
             return
@@ -319,17 +290,14 @@ function NavigationProvider({ children, sections, categories }) {
 
         _setTransitionEnabled(true)
         navigateToSection(locationSection)
-    }, [location.getActiveSection()?.id, isAppReady])
+    }, [location.getActiveSection()?.id])
 
     /**
-     * Seed the first visible section directly once the app is ready.
-     * This keeps the screen from staying blank if the transition queue has not
-     * been started yet on the initial load.
+     * Seed the first visible section immediately, without a transition. It
+     * renders underneath the preloader, which lifts once this page is ready
+     * (see Preloader.jsx), so visitors never see a second loading state.
      */
     useEffect(() => {
-        if(!isAppReady)
-            return
-
         const locationSection = location.getActiveSection()
         if(!locationSection)
             return
@@ -341,7 +309,7 @@ function NavigationProvider({ children, sections, categories }) {
         _setTargetSectionState(locationSection)
         _updateLinks(locationSection, locationSection.category)
         preloadSectionArticles(locationSection)
-    }, [isAppReady, location.getActiveSection()?.id, targetSection?.id, nextSection?.id])
+    }, [location.getActiveSection()?.id, targetSection?.id, nextSection?.id])
 
     /** @listens !nextSection && scheduledNextSection **/
     useEffect(() => {

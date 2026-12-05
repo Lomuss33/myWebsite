@@ -1,9 +1,10 @@
 import React, {useEffect, useId, useMemo, useRef, useState} from 'react'
 import {bandSeed, createBandPattern, hasPaintableBox, shiftPathX, topSegmentCount} from './homeBandPatterns.js'
+import {drawTopRollers, topRollerScene} from './topRollerCanvas.js'
 import './HomeDecorationBand.scss'
 
-// Scoped React/CSS adaptation of the roller geometry supplied by the user
-// (Ana Tudor / thebabydino). No Compass, body perspective or GPU canvas needed.
+// Scoped adaptation of the roller geometry supplied by the user (Ana Tudor /
+// thebabydino): CSS 3D for the bottom band, a projected 2D canvas for the top.
 const ROWS = Array.from({length: 14}, (_, index) => {
     const i = index + 1
     const sides = i + 1
@@ -146,43 +147,95 @@ function useBandLayout(ref, index) {
     return layout
 }
 
-function Roller({row, bottom, trailing = false}) {
-    const {i, sides, angle, topRadius, bottomRadius, topLength, bottomInset} = row
-    const radius = bottom ? bottomRadius : topRadius
+// Bottom-band rollers: opaque faces that hide each other, so they stay CSS 3D.
+function Roller({row, trailing = false}) {
+    const {i, sides, angle, bottomRadius, bottomInset} = row
     const startAngle = trailing ? -angle / 2 : angle / 2
     const endAngle = -startAngle
-    const spin = bottom && !trailing ? -angle * (1 + 0.5 * (i % 2)) : -angle / 2
-    const depth = trailing ? -radius : radius
+    const spin = trailing ? -angle / 2 : -angle * (1 + 0.5 * (i % 2))
+    const depth = trailing ? -bottomRadius : bottomRadius
     const styles = {
         '--roller-start': `rotateY(${startAngle}deg) translateZ(${depth}em) rotateY(${spin}deg)`,
         '--roller-end': `rotateY(${endAngle}deg) translateZ(${depth}em) rotateY(${spin}deg)`,
     }
     return <div className={`home-roller${trailing ? ' home-roller-trailing' : ''}`} style={styles}>
         {Array.from({length: sides}, (_, face) => <div key={face} className="home-roller-side" style={{
-            width: `${bottom ? 3 : topLength}em`,
-            transform: `rotateY(${face * angle}deg)${i === 1 ? '' : ` translateZ(${bottom ? bottomInset : -2}em)`}`,
-            '--face-inset': `${bottom && i > 2 ? bottomInset : 0.125}em`,
+            width: '3em',
+            transform: `rotateY(${face * angle}deg)${i === 1 ? '' : ` translateZ(${bottomInset}em)`}`,
+            '--face-inset': `${i > 2 ? bottomInset : 0.125}em`,
         }}/>) }
     </div>
 }
 
-function RollerGroup({rows, bottom = false}) {
+function RollerGroup({rows}) {
     return <div className="home-roller-scene">
         {rows.map((row, localIndex) => <div key={localIndex} className="home-roller-assembly" style={{
-            '--row-y': `${bottom ? -5 * (localIndex + 1) : -TOP_ROW_STEP * localIndex}em`,
-            // Level the row centres while retaining the oblique polygon view.
-            '--row-x': `${bottom ? 0 : TOP_ROW_STEP * localIndex / Math.tan(TOP_TILT * Math.PI / 180)}em`,
-            '--travel': `${bottom ? 3 : row.topLength}em`,
-            '--segment-width': `${bottom ? 3 : row.topLength}em`,
-            '--phase': `${-row.i * 0.13 - (bottom ? 0 : localIndex * 0.08)}s`,
+            '--row-y': `${-5 * (localIndex + 1)}em`,
+            '--row-x': '0em',
+            '--travel': '3em',
+            '--segment-width': '3em',
+            '--phase': `${-row.i * 0.13}s`,
             color: localIndex % 4 === 2 ? 'var(--home-band-secondary)' : undefined,
-            zIndex: bottom ? 15 - row.i : undefined,
+            zIndex: 15 - row.i,
         }}>
             <div className="home-roller-strip"/>
-            <Roller row={row} bottom={bottom}/>
-            {bottom && <Roller row={row} bottom trailing/>}
+            <Roller row={row}/>
+            <Roller row={row} trailing/>
         </div>)}
     </div>
+}
+
+// The top band is pure wireframe, so it draws on one canvas instead of one 3D
+// compositor layer per polygon face (see topRollerCanvas.js). It animates only
+// while the band reports `data-running`, and holds the first pose for reduced
+// motion. The bottom band keeps DOM rollers: its faces occlude each other.
+function TopRollerCanvas({bandRef, rows, width, height}) {
+    const canvasRef = useRef(null)
+    useEffect(() => {
+        const canvas = canvasRef.current
+        const band = bandRef.current
+        const context = canvas?.getContext('2d')
+        if(!canvas || !band || !context || !width || !height) return undefined
+        const scene = topRollerScene({width, height, rows, tilt: TOP_TILT, rowStep: TOP_ROW_STEP})
+        const dpr = Math.min(3, window.devicePixelRatio || 1)
+        canvas.width = Math.round(width * dpr)
+        canvas.height = Math.round(height * dpr)
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+        let colors = null
+        let frame = 0
+        const readColors = () => {
+            const style = getComputedStyle(band)
+            colors = {
+                accent: style.getPropertyValue('--home-band-accent').trim() || 'currentColor',
+                secondary: style.getPropertyValue('--home-band-secondary').trim() || 'currentColor',
+            }
+        }
+        const draw = time => drawTopRollers(context, scene, {time, still: !!reducedMotion?.matches, dpr, ...colors})
+        const tick = time => {
+            frame = 0
+            draw(time)
+            if(band.dataset.running === 'true' && !reducedMotion?.matches) frame = requestAnimationFrame(tick)
+        }
+        const sync = () => {
+            if(!frame) frame = requestAnimationFrame(tick)
+        }
+        const restyle = () => {readColors(); sync()}
+        readColors()
+        draw(performance.now())
+        sync()
+        const runningObserver = new MutationObserver(restyle)
+        runningObserver.observe(band, {attributes: true, attributeFilter: ['data-running', 'data-variant']})
+        const themeObserver = new MutationObserver(restyle)
+        themeObserver.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']})
+        reducedMotion?.addEventListener?.('change', sync)
+        return () => {
+            cancelAnimationFrame(frame)
+            runningObserver.disconnect()
+            themeObserver.disconnect()
+            reducedMotion?.removeEventListener?.('change', sync)
+        }
+    }, [bandRef, rows, width, height])
+    return <canvas ref={canvasRef} className="home-roller-canvas"/>
 }
 
 function HomeDecorationBand({type, index = 0}) {
@@ -208,17 +261,18 @@ function HomeDecorationBand({type, index = 0}) {
     const pulsePaths = useMemo(() => pattern.paths.map(d => hasPaintableBox(d) ?
         Array.from({length: tileCount}, (_, tile) => shiftPathX(d, tileOrigin + (firstTile + tile) * pattern.tileWidth)).join('') :
         null), [pattern, tileCount, tileOrigin, firstTile])
-    const unit = bottom ? Math.max(3, Math.min(12, height / 27)) : height / 10.8
+    // Only the bottom band's CSS scene reads these; the top canvas derives its own.
+    const unit = Math.max(3, Math.min(12, height / 27))
     const bottomHalfWidth = width / 2
-    const topSpan = (topRows.length - 1) * TOP_ROW_STEP / Math.sin(TOP_TILT * Math.PI / 180) + 6
-    const stretchX = bottom ? bottomHalfWidth * 1.2 / (34 * unit) : width * 1.08 / (topSpan * unit)
+    const stretchX = bottomHalfWidth * 1.2 / (34 * unit)
     const styles = {
-        '--scene-unit': `${unit}px`,
-        '--scene-stretch-x': stretchX,
-        '--scene-stretch-y': bottom ? height * 0.9 / (30 * unit) : 1,
-        '--scene-left': bottom ? `${-3 * unit * stretchX - bottomHalfWidth * 0.05}px` : `${2 * unit * stretchX - width * 0.04}px`,
-        '--scene-top': bottom ? '37%' : '58%',
-        '--scene-tilt': `${TOP_TILT}deg`,
+        ...(bottom && {
+            '--scene-unit': `${unit}px`,
+            '--scene-stretch-x': stretchX,
+            '--scene-stretch-y': height * 0.9 / (30 * unit),
+            '--scene-left': `${-3 * unit * stretchX - bottomHalfWidth * 0.05}px`,
+            '--scene-top': '37%',
+        }),
         '--home-signal-duration': `${pattern.duration.toFixed(2)}s`,
         '--home-signal-phase': `${pattern.phase.toFixed(2)}s`,
         '--home-signal-step': `${pattern.tileWidth}px`,
@@ -264,9 +318,9 @@ function HomeDecorationBand({type, index = 0}) {
             </g>
         </svg> : bottom ? <div className="home-roller-halves">
             {[false, true].map(mirror => <div className="home-roller-half" key={String(mirror)} data-mirror={mirror}>
-                <RollerGroup rows={BOTTOM_ROWS} bottom/>
+                <RollerGroup rows={BOTTOM_ROWS}/>
             </div>)}
-        </div> : <RollerGroup rows={topRows}/>}
+        </div> : <TopRollerCanvas bandRef={ref} rows={topRows} width={width} height={height}/>}
     </div>
 }
 

@@ -37,7 +37,7 @@ section#section-about .section-content.section-content-has-decoration-bands {
     overflow: hidden;
     pointer-events: none;
     container-type: size;
-    // Off-screen bands skip painting entirely, so their hundreds of 3D roller
+    // Off-screen bands skip painting entirely, so the bottom band's 3D roller
     // layers stop costing layerization on every frame. The box and background
     // still render; the browser restores contents ahead of the viewport.
     content-visibility: auto;
@@ -65,7 +65,10 @@ html[data-theme="light"] .home-decoration-art {
     left: var(--scene-left);
     top: var(--scene-top);
     font-size: var(--scene-unit);
-    transform: scale(var(--scene-stretch-x), var(--scene-stretch-y)) rotateX(60deg) rotateZ(var(--scene-tilt));
+    // Both clipped bottom halves share geometry, timing and their own
+    // perspective. Overscan fills the outer edges and the centre join
+    // throughout the roll. (The top band draws on a canvas instead.)
+    transform: scale(var(--scene-stretch-x), var(--scene-stretch-y)) rotateX(62deg) rotateZ(90deg);
     &, * { transform-style: preserve-3d; }
 }
 
@@ -104,6 +107,14 @@ html[data-theme="light"] .home-decoration-art {
     border: .125em solid currentColor;
 }
 
+.home-roller-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
 .home-decoration-art--bottom {
     .home-roller-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 100%; }
     .home-roller-half {
@@ -112,11 +123,6 @@ html[data-theme="light"] .home-decoration-art {
         perspective: 2000px;
         perspective-origin: 50% 0;
         &[data-mirror="true"] { transform: scaleX(-1); }
-    }
-    .home-roller-scene {
-        // Both clipped halves share geometry, timing and their own perspective.
-        // Overscan fills the outer edges and the centre join throughout the roll.
-        transform: scale(var(--scene-stretch-x), var(--scene-stretch-y)) rotateX(62deg) rotateZ(90deg);
     }
     .home-roller-strip { width: 12em; background-color: var(--home-band-surface); }
     .home-roller-trailing { margin-left: 12em; z-index: -1; }

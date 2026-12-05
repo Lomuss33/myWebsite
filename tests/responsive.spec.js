@@ -642,6 +642,40 @@ for(const [input,width,height] of [['wheel',390,844],['wheel',1366,768],['touch'
     })
 }
 
+for (const [language, biblicalName, width, height] of [
+    ['hr','Mojsije',280,653], ['tr','Musa',390,844], ['de','Mose',568,320], ['en','Moses',1366,768]
+]) {
+    test(`Home name timelines leave both display names on one unobstructed line (${language})`, async ({page})=>{
+        await preferences(page, language)
+        await page.setViewportSize({width,height})
+        await openSection(page,'about')
+        const stories = page.locator('.name-origin')
+        await expect(stories).toHaveCount(2)
+        await expect(page.locator('.name-origin-surname [data-lineage-index] b')).toHaveText([
+            'Mw','Mose','Moshe',biblicalName,'Musa','Musin','Musić'
+        ])
+        await expect(page.locator('.name-origin-given [data-lineage-index] b')).toHaveText([
+            'laur','laurus','laureātus','Latinus','Laurentum','Lovor','Laurentius','Lovrijenac','Lavrentije','Lovre','Lovro'
+        ])
+        for (const story of await stories.all()) {
+            const name = await story.locator('h3').textContent()
+            const line = story.locator('.pretext-interactive-text-line')
+            await expect(line).toHaveCount(1)
+            await expect(line).toHaveText(name)
+            await expect.poll(() => story.evaluate(section => {
+                const word = section.querySelector('.pretext-interactive-text-fragment').getBoundingClientRect()
+                const bounds = section.getBoundingClientRect()
+                const steps = section.querySelectorAll('[data-lineage-index]')
+                return word.width > 0 && word.left >= bounds.left - 1 && word.right <= bounds.right + 1 &&
+                    Array.from(steps).every(step => {
+                        const rect = step.getBoundingClientRect()
+                        return rect.right <= word.left || rect.left >= word.right || rect.bottom <= word.top || rect.top >= word.bottom
+                    })
+            })).toBe(true)
+        }
+    })
+}
+
 test('Home intro remains readable in a narrow landscape desktop pane', async ({page})=>{
     await preferences(page)
     await page.setViewportSize({width:568,height:320})

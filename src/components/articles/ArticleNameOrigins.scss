@@ -5,15 +5,18 @@ section.name-origin { display: block; padding: .75rem 0; border-bottom: 1px soli
  display: grid;
  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
  grid-template-rows: auto auto;
- grid-template-areas: "meta display" "lineage lineage";
+ grid-template-areas: "meta display" "lineage display";
  align-items: start;
  column-gap: clamp(.25rem, 1cqi, .6rem);
  row-gap: clamp(.2rem, .65cqi, .35rem);
  margin-bottom: clamp(.25rem, .75cqi, .4rem);
 }
 .name-origin-meta { grid-area: meta; }
-.name-origin-display { grid-area: 1 / 2 / 3 / 3; width: 100%; min-width: 0; align-self: start; justify-self: stretch; text-align: right; z-index: 2; }
-.name-origin-display-tug { width: 100%; min-width: 0; }
+.name-origin-display { grid-area: display; min-width: 0; text-align: right; z-index: 2; }
+.name-origin-display-tug {
+ width: 100%; min-width: 0; pointer-events: none;
+ .pretext-interactive-text-fragment { pointer-events: auto; touch-action: none; }
+}
 .name-origin-tug {
  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
  &.is-dragging { cursor: grabbing; z-index: 4; will-change: transform; }
@@ -55,14 +58,18 @@ div.name-origin-word.pretext-interactive-text {
 }
 @container name-origins (max-width: 36rem) {
  .name-origin-header {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  grid-template-rows: auto auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "meta display" "lineage lineage";
+  align-items: center;
  }
  section.name-origin { padding: .5rem 0; }
 }
 @container name-origins (max-width: 19rem) {
- .name-origin-header { row-gap: .25rem; }
+ .name-origin-header {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "meta" "display" "lineage";
+ }
+ .name-origin-display { text-align: left; }
  div.name-origin-word.pretext-interactive-text { font-size: clamp(2rem, 12cqi, 3.25rem); }
 }
 

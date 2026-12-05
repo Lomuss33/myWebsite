@@ -17,7 +17,7 @@ Route: `#about`. Data: [home.json](../../public/data/sections/home.json). Regist
 ## Constraints learned
 
 - Ordinary wrapping overrides on animated measured lines caused overlap. Change measured width/font instead.
-- Name-origin headers use the panel's container width: metadata and lineage stack in the left column, while the animated name stays at the top right in its own column. Keep the display column stretched to its grid track; shrink-to-fit sizing narrows the measured animation and can wrap a name one letter per line. The measured name scales within its column, and paragraphs remain full-width below.
+- On wide name-origin panels the label and timeline share the left column, with the animated word on the right. At 36rem and below the timeline gets a full row beneath the label and word. At 19rem and below all three stack. Give the measured word the width of its grid track so it renders on one horizontal line, including on a fresh narrow-screen load. Keep each timeline arrow with its preceding name when rows wrap.
 - Intro text must not resize to fill portrait height.
 - The Home intro's gravity sweep activates on physical pointer movement. Ignore stationary pointer updates caused by layout shifts so mount/resize events cannot scatter the text.
 - `public/images/profile-placeholder.png` is the future-photo/error fallback. Stop retrying if that URL fails.
@@ -61,7 +61,7 @@ Further Home refinement (2026-09-26): an additional pass reduces the remaining o
 
 Mobile Home density update (2026-09-26): a separate `data-layout="mobile"` scale now compacts the welcome heading, article rhythm, contact-chip visuals, intro portrait/copy, skill cards, name-origin displays/copy, and human-stack tiles. It wraps the welcome title, stacks the intro below 36rem of content width, and caps display sizes on tall touch screens. Content keeps natural height and controls retain 44px hit areas. Focused checks cover 280x653, 320x568, 390x844, and 1440x2560; the rules do not modify the navigation shell.
 
-Name-origin layout update (2026-09-28; placement refined 2026-10-04): metadata and lineage stack at the top left while the animated name stays at the top right in a separate column. The paragraphs remain full-width below. Header gaps and the space before copy scale within tighter bounds, while minmax grid tracks preserve separation without overlaying content. The display column must stretch to its grid track so the measured word receives the full available width and stays on one line. Name-origin sections also use smaller vertical padding. Story copy uses a smaller bounded responsive scale with a 12px mobile floor, while retaining theme-derived text colors in light and dark themes. Name words use the theme secondary color and lineage text keeps the primary accent, creating a readable contrast between the two.
+Name-origin typography: Story copy uses a smaller bounded responsive scale with a 12px mobile floor, while retaining theme-derived text colors in light and dark themes. Name words use the theme secondary color and lineage text keeps the primary accent, creating a readable contrast between the two.
 
 Human-stack circle sizing (2026-09-27): the circle follows the compact card height, with an 8px vertical allowance in the mobile and regular desktop modes. Short landscape cards use a viewport-bounded circle that can approach their taller card height. The card's existing half-circle inset and text reserve grow from the same avatar-size token, so the circle remains outside the label/value area.
 

@@ -10,20 +10,24 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 const STORY_IDENTITIES = [
     {
         id: "surname",
-        name: "Musić",
-        trail: ["Musić", "Musa", "Moses"]
+        name: "Musić"
     },
     {
         id: "given",
         name: "Lovro",
-        trail: ["Laurentius", "Lawrence", "Laurent", "Lorenzo", "Lorenz", "Lovre", "Lovro"]
+        trail: ["laur", "laurus", "laureātus", "Latinus", "Laurentum", "Lovor", "Laurentius", "Lovrijenac", "Lavrentije", "Lovre", "Lovro"]
     }
 ]
+
+function surnameTrail(localizedMoses) {
+    return ["Mw", "Mose", "Moshe", localizedMoses, "Musa", "Musin", "Musić"]
+}
 
 const COPY = {
     en: {
         surname: {
             meta: "Surname",
+            trail: surnameTrail("Moses"),
             blocks: [
                 "Musić is a South Slavic surname built with the suffix -ić. The suffix began as a diminutive and developed a patronymic function, commonly marking a younger member or descendant of a family line. The base may be the personal name or nickname Musa, but surname etymology is rarely proved by spelling alone; several unrelated families can form the same surname independently.",
                 "Musa is the Arabic form of Moses, one of the central figures shared by Judaism, Christianity, and Islam. This explains why names derived from Musa occur across different religious and ethnic communities in the Balkans. The surname therefore reflects a region where Slavic language, Ottoman-era naming, and several religious traditions interacted for centuries.",
@@ -43,6 +47,7 @@ const COPY = {
     de: {
         surname: {
             meta: "Nachname",
+            trail: surnameTrail("Mose"),
             blocks: [
                 "Musić ist ein südslawischer Familienname, der mit dem Suffix -ić gebildet wird. Dieses Suffix diente ursprünglich der Verkleinerung und entwickelte später eine patronymische Funktion: Häufig bezeichnet es ein jüngeres Mitglied oder einen Nachkommen einer Familienlinie. Als Grundlage kommt der Personenname oder Beiname Musa infrage. Die Etymologie eines Familiennamens lässt sich jedoch selten allein anhand seiner Schreibweise belegen; mehrere nicht miteinander verwandte Familien können denselben Namen unabhängig voneinander gebildet haben.",
                 "Musa ist die arabische Form von Moses, einer zentralen Gestalt, die Judentum, Christentum und Islam miteinander teilen. Das erklärt, warum von Musa abgeleitete Namen auf dem Balkan in unterschiedlichen religiösen und ethnischen Gemeinschaften vorkommen. Der Familienname spiegelt damit eine Region wider, in der die slawische Sprachwelt, die Namensgebung der osmanischen Zeit und mehrere religiöse Traditionen über Jahrhunderte ineinandergriffen.",
@@ -62,6 +67,7 @@ const COPY = {
     hr: {
         surname: {
             meta: "Prezime",
+            trail: surnameTrail("Mojsije"),
             blocks: [
                 "Musić je južnoslavensko prezime tvoreno sufiksom -ić. Taj je sufiks isprva imao deminutivnu, a poslije je razvio patronimičku funkciju te je često označavao mlađeg člana ili potomka obiteljske loze. Osnova može biti osobno ime ili nadimak Musa, no etimologiju prezimena rijetko je moguće dokazati samo prema njegovu zapisu: više međusobno nepovezanih obitelji moglo je neovisno oblikovati isto prezime.",
                 "Musa je arapski oblik imena Mojsije, jedne od središnjih osoba u judaizmu, kršćanstvu i islamu. To objašnjava zašto se imena izvedena od Muse pojavljuju u različitim vjerskim i etničkim zajednicama na Balkanu. Prezime stoga odražava prostor u kojem su se slavenski jezik, osmanska tradicija imenovanja i više vjerskih predaja stoljećima isprepletali.",
@@ -81,6 +87,7 @@ const COPY = {
     tr: {
         surname: {
             meta: "Soyadı",
+            trail: surnameTrail("Musa"),
             blocks: [
                 "Musić, -ić ekiyle kurulmuş bir Güney Slav soyadıdır. Bu ek başlangıçta küçültme işlevi taşırken zamanla baba soyunu bildiren bir işleve kavuşmuş; çoğu kez bir aile kolunun genç üyesini ya da soyundan gelen kişiyi belirtmiştir. Kökünde Musa kişi adı veya lakabı bulunabilir. Ancak soyadı kökenleri yalnızca yazılış biçiminden hareketle nadiren kesin olarak kanıtlanabilir; birbiriyle akraba olmayan birkaç aile aynı soyadını bağımsız biçimde oluşturmuş olabilir.",
                 "Musa, İngilizcede Moses olarak bilinen adın Arapça biçimidir ve Yahudilik, Hristiyanlık ile İslam'ın ortak kabul ettiği temel şahsiyetlerden biridir. Bu durum, Musa'dan türeyen adların Balkanlar'daki farklı dinî ve etnik topluluklarda görülmesini açıklar. Dolayısıyla bu soyadı; Slav dili, Osmanlı dönemi adlandırma geleneği ve çeşitli dinî geleneklerin yüzyıllar boyunca etkileşim içinde olduğu bir coğrafyayı yansıtır.",
@@ -128,7 +135,7 @@ function NameOrigin({ story, index, evolvesInto }) {
             Math.abs(current.width - next.width) < 0.5 && Math.abs(current.height - next.height) < 0.5 ? current : next
     }), [])
     const displayWord = useMemo(() => (
-        <PretextInteractiveText html={story.name} className="name-origin-word"
+        <PretextInteractiveText html={`<span data-pretext-lock>${story.name}</span>`} className="name-origin-word"
                                 effectVariant="wave" terrainVariant="detailed"
                                 revealOnScroll={false} replayOnHover={false}
                                 widthMeasurementMode="self_only"/>
@@ -152,7 +159,7 @@ function NameOrigin({ story, index, evolvesInto }) {
                                      role="group"
                                      aria-label={story.trail.join(evolvesInto)}>
                     {({ pullX }) => story.trail.map((step, stepIndex) => (
-                        <LineageStep key={step} index={stepIndex} pullX={pullX}
+                        <LineageStep key={stepIndex} index={stepIndex} pullX={pullX}
                                      first={stepIndex === 0} final={stepIndex === story.trail.length - 1}>
                             {step}
                         </LineageStep>

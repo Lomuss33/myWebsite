@@ -96,7 +96,7 @@
                             "province": "",
                             "country": "Remote",
                             "institution": "DB InfraGO AG",
-                            "text": "Sechsmonatiges Praktikum zur Weiterentwicklung und Betreuung digitaler Qualifizierungs- und Lernmanagementsysteme,von Einweisungen und Funktions-Rollouts bis zur Datenadministration, Auswertung und Stakeholder-Kommunikation.",
+                            "text": "Sechsmonatiges Praktikum zur Weiterentwicklung und Betreuung digitaler Qualifizierungs- und Lernmanagementsysteme, von Einweisungen und Funktions-Rollouts bis zur Datenadministration, Auswertung und Stakeholder-Kommunikation.",
                             "list": [
                                 "Weiterentwicklung und Betreuung von IT-Tools im Bildungsmanagement",
                                 "Einweisung von Mitarbeitenden und direkter Austausch mit Nutzenden",
@@ -201,11 +201,11 @@
                             ]
                         },
                         "de": {
-                            "title": "Office 365 Projektentwickler",
+                            "title": "Office-365-Projektentwickler",
                             "province": "",
                             "country": "Remote",
                             "institution": "inlingua",
-                            "text": "Remote-Praktikum: Erstellung verständlicher Excel- und Word-Tutorials für ein Regierungsprogramm,mit Fokus auf klare Lerninhalte, saubere Struktur und hohe Genauigkeit.",
+                            "text": "Remote-Praktikum: Erstellung verständlicher Excel- und Word-Tutorials für ein Regierungsprogramm, mit Fokus auf klare Lerninhalte, saubere Struktur und hohe Genauigkeit.",
                             "list": [
                                 "Microsoft 365 (Excel, Word)",
                                 "Erstellung von Schritt-für-Schritt-Tutorials",
@@ -310,11 +310,11 @@
                             ]
                         },
                         "de": {
-                            "title": "Werkstudent im Computer-Service",
+                            "title": "Werkstudent im Computerservice",
                             "province": "Gießen",
                             "country": "DE",
                             "institution": "tci GmbH",
-                            "text": "Praxisnahe Produktionstätigkeit: Planung, Montage, Tests und Versand von Tablets, PCs, Servern und Monitoren,mit Fokus auf Qualität, Zuverlässigkeit und termingerechte Auslieferung.",
+                            "text": "Praxisnahe Produktionstätigkeit: Planung, Montage, Tests und Versand von Tablets, PCs, Servern und Monitoren, mit Fokus auf Qualität, Zuverlässigkeit und termingerechte Auslieferung.",
                             "list": [
                                 "Produktionsplanung & Auftragsabwicklung",
                                 "Hardware-Montage (PCs, Tablets, Server)",
@@ -419,7 +419,7 @@
                             ]
                         },
                         "de": {
-                            "title": "IT Support Technician",
+                            "title": "IT-Support-Techniker",
                             "province": "Frankfurt am Main",
                             "country": "DE",
                             "institution": "Tipwin Limited",
@@ -532,7 +532,7 @@
                             "province": "Westdeutschland",
                             "country": "",
                             "institution": "TUEG Schillings GmbH",
-                            "text": "Außendiensttätigkeit im Rahmen von TÜV-Zertifizierungen für Industrieanlagen in West- und Süddeutschland,inkl. Prüfungen, Messungen und sauberer Dokumentation.",
+                            "text": "Außendiensttätigkeit im Rahmen von TÜV-Zertifizierungen für Industrieanlagen in West- und Süddeutschland, inkl. Prüfungen, Messungen und sauberer Dokumentation.",
                             "list": [
                                 "Prüfungen zur Anlagensicherheit und Funktionskontrolle",
                                 "Elektrische Sicherheitsmessungen",
@@ -641,9 +641,9 @@
                             "province": "Frankfurt am Main",
                             "country": "DE",
                             "institution": "Clariant AG",
-                            "text": "Abgeschlossene Ausbildung bei Clariant an fünf Produktionsstandorten,mit Schwerpunkt auf Instandhaltung, Verbesserungen und dem zuverlässigen Betrieb von Automatisierungs- und Elektrosystemen in der Chemieproduktion.",
+                            "text": "Abgeschlossene Ausbildung bei Clariant an fünf Produktionsstandorten, mit Schwerpunkt auf Instandhaltung, Verbesserungen und dem zuverlässigen Betrieb von Automatisierungs- und Elektrosystemen in der Chemieproduktion.",
                             "list": [
-                                "Vorbeugende und corrective Instandhaltung (Industrie)",
+                                "Vorbeugende und korrektive Instandhaltung (Industrie)",
                                 "Grundlagen Automatisierung (SPS, Sensorik, Aktorik)",
                                 "Elektrische Installation und Störungsbeseitigung",
                                 "Unterstützung bei Inbetriebnahmen und Funktionstests",
@@ -711,7 +711,7 @@
                     "title": "{{First Side Hustle}}<br/>{{Wood Products Deutschland}}"
                 },
                 "de": {
-                    "title": "{{Erster Side Hustle}}<br/>{{Wood Products Deutschland}}"
+                    "title": "{{Erstes Nebenprojekt}}<br/>{{Wood Products Deutschland}}"
                 },
                 "hr": {
                     "title": "{{Prvi side hustle}}<br/>{{Wood Products Deutschland}}"
@@ -747,7 +747,7 @@
                         },
                         "de": {
                             "title": "Wood Products Deutschland",
-                            "text": "<p><span class=\"wood-project-archive-label\">Aus dem Archiv · 2022</span>Ein kleines Unternehmen, das ich mit meinem Mentor und visionären Strategen <strong>Miloš Ristić</strong> unabhängig von der Universität trotz eines anspruchsvollen Studiums gestartet habe.</p><p>Wir beschäftigten uns mit individuellen Holzprodukten, betreuten Kunden und lernten, Kosten einzuschätzen. Die Einnahmen blieben überschaubar, die Praxiserfahrung war wertvoll.</p><p>Ein gemeinsames Projekt, das unser Urteilsvermögen geschärft und unsere Planung verbessert hat.</p><p><em>Region:</em> Hessen und Rhein-Main.<br/><em>Social:</em> <a href='https://www.instagram.com/wood_products_deutschland/' target='_blank' rel='noopener noreferrer'>Instagram</a></p>"
+                            "text": "<p><span class=\"wood-project-archive-label\">Aus dem Archiv · 2022</span>Ein kleines Unternehmen, das ich mit meinem Mentor und visionären Strategen <strong>Miloš Ristić</strong> unabhängig von der Hochschule und trotz eines anspruchsvollen Studiums gestartet habe.</p><p>Wir beschäftigten uns mit individuellen Holzprodukten, betreuten Kunden und lernten, Kosten einzuschätzen. Die Einnahmen blieben überschaubar, die Praxiserfahrung war wertvoll.</p><p>Ein gemeinsames Projekt, das unser Urteilsvermögen geschärft und unsere Planung verbessert hat.</p><p><em>Region:</em> Hessen und Rhein-Main.<br/><em>Social:</em> <a href='https://www.instagram.com/wood_products_deutschland/' target='_blank' rel='noopener noreferrer'>Instagram</a></p>"
                         },
                         "hr": {
                             "title": "Wood Products Deutschland",

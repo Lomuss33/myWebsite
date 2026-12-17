@@ -76,7 +76,7 @@
             },
             "de": {
               "title": "WhatsApp",
-              "text": "Schneller Chat für Terminabsprachen und Follow-ups."
+              "text": "Schneller Chat für Terminabsprachen und Rückmeldungen."
             },
             "hr": {
               "title": "WhatsApp",
@@ -178,7 +178,7 @@
             },
             "de": {
               "title": "LinkedIn",
-              "text": "Professionelles Networking."
+              "text": "Berufliches Netzwerk."
             },
             "hr": {
               "title": "LinkedIn",
@@ -212,7 +212,7 @@
             },
             "de": {
               "title": "Discord",
-              "text": "DMs offen; gut für schnellen Voice/Chat."
+              "text": "Direktnachrichten offen; gut für schnellen Austausch per Sprache oder Chat."
             },
             "hr": {
               "title": "Discord",
@@ -496,10 +496,10 @@
           "complaint_bug_quality_hint": "Tip: Mention which section or control you clicked and what happened versus what you expected."
         },
         "de": {
-          "title": "Beschwerde {{box}}",
+          "title": "Beschwerde{{box}}",
           "complaint_title": "Beschwerdebox",
           "complaint_intro": "Ein kleiner Platz für Beschwerden, Feedback und gelegentliches Drama.",
-          "complaint_note": "Nutze diese Box für Beschwerden, Kritik oder eine lautere Meinung. Persönlich, beruflich, geschäftlich, verspielt oder gnadenlos ehrlich - alles ist willkommen.",
+          "complaint_note": "Nutze diese Box für Beschwerden, Kritik oder eine lautere Meinung. Persönlich, beruflich, geschäftlich, verspielt oder gnadenlos ehrlich – alles ist willkommen.",
           "complaint_destination_label": "Ziel",
           "complaint_nowhere_label": "Nirgendwo, ganz klar.",
           "complaint_you_where_label": "Direkt an Lovro",

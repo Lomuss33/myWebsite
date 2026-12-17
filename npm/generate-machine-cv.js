@@ -443,7 +443,7 @@ const buildCvSectionMarkup = ({ canonicalCv, projects, hidden, headingTag = "h1"
 
 const buildHomeHeadHtml = ({ canonicalCv, imageUrl }) => {
     const pageTitle = "Lovro Musić | Ingenieurinformatik, Automatisierung & digitale Lernsysteme"
-    const metaDescription = "Lovro Musić – Student der Ingenieurinformatik an der THM Gießen, Elektroniker für Automatisierungstechnik, AEVO-Ausbilder und Entwickler von GermanCro. Digitale Lernsysteme bei DB InfraGO."
+    const metaDescription = "Lovro Musić – Student der Ingenieurinformatik an der THM Gießen, Elektroniker für Automatisierungstechnik, AEVO-Ausbilder und Entwickler von Germancro. Digitale Lernsysteme bei DB InfraGO."
     const homeJsonLd = buildHomeJsonLd({ canonicalCv, imageUrl })
 
     return `

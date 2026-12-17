@@ -38,7 +38,7 @@
     "locales": {
         "en": {
             "contact_title": "Let’s connect",
-            "contact_job": "Computer Engineer, DB InfraGO",
+            "contact_job": "Engineering Informatics Student · Digital Learning, DB InfraGO",
             "contact_description": "Man of skills and ideas.",
             "contact_view_profile": "View Gravatar profile",
             "contact_close": "Close contact card",
@@ -82,23 +82,23 @@
                 "I love recursion"
             ],
             "roles": [
-                "Network Security Engineer",
-                "Embedded Systems Engineer",
-                "ERP Data Engineer",
-                "Industrial Automation Engineer"
+                "Engineering Informatics Student (THM Gießen)",
+                "Automation Technician",
+                "Digital Learning & Qualification",
+                "AEVO Trainer · Future Vocational Teacher"
             ],
             "name_pronunciation_ipa": "ˈlɔːvrɔ ˈmuːsɪch",
             "name_pronunciation_audio_url": "/data/audio/lovro-music.mp3"
         },
         "de": {
             "contact_title": "Kontakt aufnehmen",
-            "contact_job": "Computeringenieur, DB InfraGO",
+            "contact_job": "Student der Ingenieurinformatik · Digitale Lernsysteme, DB InfraGO",
             "contact_description": "Ein Mann voller Fähigkeiten und Ideen.",
             "contact_view_profile": "Gravatar-Profil ansehen",
             "contact_close": "Kontaktkarte schließen",
             "localized_name": "Lovro Musić",
             "localized_name_stylized": "<strong>Lovro {{Musić}}</strong>",
-            "status_message_available_for_freelance": "Verfügbar zur Anstellung!",
+            "status_message_available_for_freelance": "Offen für neue Aufgaben!",
             "love_sentences": [
                 "Ich liebe dich",
                 "Ich liebe Hausautomatisierung",
@@ -136,17 +136,17 @@
                 "Ich liebe Rekursion"
             ],
             "roles": [
-                "Netzwerksicherheitsingenieur",
-                "Embedded Systems Ingenieur",
-                "ERP-Dateningenieur",
-                "Industrielle Automatisierungsingenieur"
+                "Student der Ingenieurinformatik (THM Gießen)",
+                "Elektroniker für Automatisierungstechnik",
+                "Digitale Lernsysteme & Qualifizierung",
+                "AEVO-Ausbilder · angehender Berufsschullehrer"
             ],
             "name_pronunciation_ipa": "ˈlɔːvrɔ ˈmuːsɪch",
             "name_pronunciation_audio_url": "/data/audio/lovro-music.mp3"
         },
         "hr": {
             "contact_title": "Povežimo se",
-            "contact_job": "Računalni inženjer, DB InfraGO",
+            "contact_job": "Student inženjerske informatike · Digitalni sustavi učenja, DB InfraGO",
             "contact_description": "Čovjek vještina i ideja.",
             "contact_view_profile": "Pogledaj Gravatar profil",
             "contact_close": "Zatvori kontakt karticu",
@@ -190,17 +190,17 @@
                 "Ja volim rekurziju"
             ],
             "roles": [
-                "Inženjer za sigurnost mreže",
-                "Inženjer za ugrađene sustave",
-                "Inženjer ERP podataka",
-                "Inženjer za industrijsku automatizaciju"
+                "Student inženjerske informatike (THM Gießen)",
+                "Elektroničar za automatizaciju",
+                "Digitalni sustavi učenja i kvalifikacija",
+                "AEVO trener · budući nastavnik u strukovnoj školi"
             ],
             "name_pronunciation_ipa": "ˈlɔːvrɔ ˈmuːsɪch",
             "name_pronunciation_audio_url": "/data/audio/lovro-music.mp3"
         },
         "tr": {
             "contact_title": "İletişime geçelim",
-            "contact_job": "Bilgisayar Mühendisi, DB InfraGO",
+            "contact_job": "Mühendislik Bilişimi Öğrencisi · Dijital Öğrenme Sistemleri, DB InfraGO",
             "contact_description": "Beceri ve fikirlerle dolu bir insan.",
             "contact_view_profile": "Gravatar profilini görüntüle",
             "contact_close": "İletişim kartını kapat",
@@ -244,10 +244,10 @@
                 "Rekürsiyonu seviyorum"
             ],
             "roles": [
-                "Ağ Güvenliği Mühendisi",
-                "Gömülü Sistemler Mühendisi",
-                "ERP Veri Mühendisi",
-                "Endüstriyel Otomasyon Mühendisi"
+                "Mühendislik Bilişimi Öğrencisi (THM Gießen)",
+                "Otomasyon Teknisyeni",
+                "Dijital Öğrenme ve Yeterlilik Sistemleri",
+                "AEVO Eğitmeni · Gelecekte Meslek Okulu Öğretmeni"
             ],
             "name_pronunciation_ipa": "ˈlɔːvrɔ ˈmuːsɪch",
             "name_pronunciation_audio_url": "/data/audio/lovro-music.mp3"

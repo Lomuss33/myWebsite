@@ -1,10 +1,10 @@
 {
     "name": "Lovro Musić",
     "alternate_name": "Lovro Music",
-    "job_title": "Engineering Computer Science Student | Automation & IT Professional",
-    "job_title_de": "Student der Ingenieurinformatik | Automatisierungs- und IT-Fachkraft",
-    "summary": "Engineering Computer Science student with hands-on experience in industrial automation, IT support, hardware production, and technical writing. Currently studying at THM after an Erasmus+ semester at IBU and building a portfolio across software, hardware, and infrastructure projects.",
-    "summary_de": "Student der Ingenieurinformatik mit Praxiserfahrung in Industrieautomatisierung, IT-Support, Hardwareproduktion und technischer Dokumentation. Aktuell Studium an der THM nach einem Erasmus+-Semester an der IBU sowie ein Portfolio aus Software-, Hardware- und Infrastrukturprojekten.",
+    "job_title": "Engineering Informatics Student · Automation Technician · Digital Learning at DB InfraGO",
+    "job_title_de": "Student der Ingenieurinformatik · Elektroniker für Automatisierungstechnik · Digitale Lernsysteme bei DB InfraGO",
+    "summary": "Engineering informatics student at THM Gießen and trained automation technician, working on digital learning and qualification systems at DB InfraGO. AEVO-certified trainer heading toward vocational-school teaching; creator of GermanCro, a type-to-learn German trainer for Croatian speakers.",
+    "summary_de": "Student der Ingenieurinformatik an der THM Gießen und ausgebildeter Elektroniker für Automatisierungstechnik; tätig im Bereich digitale Lern- und Qualifizierungssysteme bei DB InfraGO. AEVO-Ausbilder auf dem Weg in den Berufsschuldienst und Entwickler von GermanCro, einem Deutsch-Trainer für kroatischsprachige Lernende.",
     "website": "https://lovro-music.de/",
     "cv_url": "https://lovro-music.de/cv/",
     "pdf_url": "https://lovro-music.de/resume.pdf",
@@ -66,12 +66,12 @@
             "bullets": [
                 "Focus areas: network architecture, embedded design, and Industry 4.0",
                 "Foundation building across electrical engineering and computer science",
-                "Planned thesis topic to be defined"
+                "Bachelor thesis: automation of data and integration processes in qualification management, with TCmanager as a reference system"
             ],
             "bullets_de": [
                 "Schwerpunkte: Netzwerkarchitektur, Embedded Design und Industrie 4.0",
                 "Fundamentaufbau in Elektrotechnik und Informatik",
-                "Geplante Abschlussarbeit: Thema noch offen"
+                "Bachelorarbeit: Automatisierung von Daten- und Integrationsprozessen im Qualifizierungsmanagement, mit TCmanager als Referenzsystem"
             ]
         },
         {
@@ -147,7 +147,7 @@
         {
             "id": "inlingua-2024",
             "title": "Office 365 Project Developer",
-            "title_de": "Office 365 Projektentwickler",
+            "title_de": "Office-365-Projektentwickler",
             "institution": "inlingua",
             "location": "Remote",
             "start_date": "2024-11",
@@ -169,7 +169,7 @@
         {
             "id": "tci-2024",
             "title": "Working Student in Computer Service",
-            "title_de": "Werkstudent im Computer-Service",
+            "title_de": "Werkstudent im Computerservice",
             "institution": "TCI – Gesellschaft für technische Informatik GmbH",
             "location": "Gießen, DE",
             "start_date": "2024-01",
@@ -191,7 +191,7 @@
         {
             "id": "tipwin-2022",
             "title": "IT Support Technician",
-            "title_de": "IT-Support Techniker",
+            "title_de": "IT-Support-Techniker",
             "institution": "Tipwin Limited",
             "location": "Frankfurt am Main, DE",
             "start_date": "2022-09",
@@ -239,10 +239,10 @@
         {
             "id": "software-1",
             "type": "software",
-            "title": "GermanCro - Language Learning Tool",
-            "title_de": "GermanCro - Language Learning Tool",
-            "summary": "Personal project for learning German through English and Croatian, featuring translation tools, quizzes, and interactive language exercises for effective and fun learning.",
-            "summary_de": "Persönliches Projekt zum Deutschlernen über Englisch und Kroatisch mit Übersetzungs-Tools, Quizzen und interaktiven Sprachübungen für effektives und unterhaltsames Lernen.",
+            "title": "GermanCro – German Trainer for Croatian Speakers",
+            "title_de": "GermanCro – German Trainer for Croatian Speakers",
+            "summary": "Type-to-learn German trainer for Croatian and English speakers: 1,059 cards across 15 topics, live character-by-character feedback, and professional vocabulary for IT and workplace German. Live at germancro.live; 35 stars on GitHub.",
+            "summary_de": "Deutsch-Trainer für kroatisch- und englischsprachige Lernende: Man tippt die deutsche Antwort und bekommt sofort Rückmeldung zu jedem Zeichen. 1.059 Karten in 15 Themenbereichen, darunter Fachvokabular für IT und Arbeitswelt. Live unter…",
             "start_date": null,
             "end_date": null,
             "date": null,
@@ -253,7 +253,7 @@
                 "English",
                 "Personal Project"
             ],
-            "url": "https://lomuss33.github.io/GermanCro/",
+            "url": "https://germancro.live",
             "github_url": "https://github.com/Lomuss33/GermanCro",
             "source_path": "public/data/sections/my-software.json"
         },
@@ -361,8 +361,8 @@
         {
             "id": "software-7",
             "type": "software",
-            "title": "This Portfolio Website",
-            "title_de": "This Portfolio Website",
+            "title": "Diese Portfolio-Website",
+            "title_de": "Diese Portfolio-Website",
             "summary": "Personal portfolio website presenting my projects, background, and experience in a clear and structured way.",
             "summary_de": "Persönliche Portfolio-Website, die meine Projekte, meinen Hintergrund und meine Erfahrung klar und strukturiert präsentiert.",
             "start_date": null,
@@ -381,7 +381,7 @@
             "id": "hardware-1",
             "type": "hardware",
             "title": "Self-Built Proxmox Homelab",
-            "title_de": "Selbstgebaute Proxmox-Homelab",
+            "title_de": "Selbstgebautes Proxmox-Homelab",
             "summary": "Enterprise-style homelab built on Proxmox VE, hosting virtualized services for monitoring, tunneling, backups, and internal infrastructure. Includes containerized services, secure remote access, metrics collection, alerting, and network…",
             "summary_de": "Enterprise-ähnliches Homelab auf Basis von Proxmox VE mit virtualisierten Diensten für Monitoring, Tunneling, Backups und interne Infrastruktur. Containerisierte Services, sicherer Fernzugriff, Metrik-Erfassung, Alarmierung und…",
             "start_date": null,
@@ -403,7 +403,7 @@
             "id": "hardware-4",
             "type": "hardware",
             "title": "VPS Advanced Material Sorting System",
-            "title_de": "VPS Fortgeschrittenes Materialsortierungssystem",
+            "title_de": "Fortgeschrittenes VPS-Materialsortiersystem",
             "summary": "Industrial conveyor belt automation project using Verbindungsprogrammierte Steuerung (VPS) for precise sorting of materials with optical recognition and mechanical separation.",
             "summary_de": "Industrielles Förderbandautomatisierungsprojekt mit Verbindungsprogrammierter Steuerung (VPS) für präzise Materialsortierung mit optischer Erkennung und mechanischer Trennung.",
             "start_date": null,
@@ -484,9 +484,9 @@
             "id": "hardware-10",
             "type": "hardware",
             "title": "Tri-Location Smart Home System",
-            "title_de": "Tri-Standort Smart-Home-System",
+            "title_de": "Smart-Home-System an drei Standorten",
             "summary": "Integrated smart home ecosystem spanning three locations (Tomislavgrad, Kelkheim, Giessen) with synchronized controls, remote monitoring, and automated routines.",
-            "summary_de": "Integriertes Smart-Home-Ökosystem an drei Standorten (Tomislavgrad, Kelkheim, Giessen) mit synchronisierten Steuerungen, Fernüberwachung und automatisierten Routinen.",
+            "summary_de": "Integriertes Smart-Home-Ökosystem an drei Standorten (Tomislavgrad, Kelkheim, Gießen) mit synchronisierten Steuerungen, Fernüberwachung und automatisierten Routinen.",
             "start_date": null,
             "end_date": null,
             "date": null,
@@ -514,7 +514,7 @@
                 "Gaming",
                 "Custom PC",
                 "High-Performance",
-                "Adwanced Cooling"
+                "Advanced Cooling"
             ],
             "url": "https://de.pcpartpicker.com/list/ZgQHzv",
             "github_url": "",
@@ -524,9 +524,9 @@
             "id": "hardware-11",
             "type": "hardware",
             "title": "Custom Electric Bicycle",
-            "title_de": "Custom-Elektrofahrrad",
+            "title_de": "Individuell gebautes Elektrofahrrad",
             "summary": "Custom electric bicycle with 504 Wh battery (36 V, 14 Ah), 6061 aluminium frame, 29\" tires, hydraulic disc brakes, and SHIMANO DEORE 10-speed drivetrain.",
-            "summary_de": "Custom-Elektrofahrrad mit 504-Wh-Akku (36 V, 14 Ah), 6061-Aluminiumrahmen, 29-Zoll-Reifen, hydraulischen Scheibenbremsen und SHIMANO-DEORE-10-Gang-Antrieb.",
+            "summary_de": "Individuell gebautes Elektrofahrrad mit 504-Wh-Akku (36 V, 14 Ah), 6061-Aluminiumrahmen, 29-Zoll-Reifen, hydraulischen Scheibenbremsen und SHIMANO-DEORE-10-Gang-Antrieb.",
             "start_date": null,
             "end_date": null,
             "date": null,
@@ -686,8 +686,8 @@
     "certifications": [
         {
             "name": "AEVO Certification",
-            "status": "in_preparation",
-            "status_label": "Incoming",
+            "status": "earned",
+            "status_label": "Earned",
             "target_date": "2026-09",
             "issuer": "IHK",
             "url": "https://www.frankfurt-main.ihk.de/aus-und-weiterbildung/weiterbildung/weiterbildungspruefungen/weiterbildungspruefungen-von-a-bis-z/a-z-liste/ausbildereignung-pruefung-5189130"
@@ -695,8 +695,7 @@
         {
             "name": "CCNA Certification",
             "status": "in_preparation",
-            "status_label": "Incoming",
-            "target_date": "2026-06",
+            "status_label": "In preparation",
             "issuer": "Cisco",
             "url": ""
         }

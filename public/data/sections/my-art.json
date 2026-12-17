@@ -88,7 +88,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Mazedonien - VSCO-Album",
+                            "title": "Nordmazedonien – VSCO-Album",
                             "country": "Mazedonien",
                             "text": "Auf Skopjes Denkmäler folgen steile Felswände und stilles grünes Wasser: zwei ganz unterschiedliche Seiten derselben Reise.",
                             "medium": "Fotografie"
@@ -138,7 +138,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Griechenland - VSCO-Album",
+                            "title": "Griechenland – VSCO-Album",
                             "country": "Griechenland",
                             "text": "In Meteora scheint das Kloster über dem Tal zu schweben. Die kleinen Figuren am Aussichtspunkt machen die Weite erst greifbar.",
                             "medium": "Fotografie"
@@ -189,7 +189,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Bulgarien - VSCO-Album",
+                            "title": "Bulgarien – VSCO-Album",
                             "country": "Bulgarien",
                             "text": "Verzierte Kuppeln, verwitterter Stein und ein wachsamer Löwe. Bulgarien fiel mir durch die Architekturdetails auf, die man erst beim Innehalten entdeckt.",
                             "medium": "Fotografie"
@@ -239,7 +239,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Serbien - VSCO-Album",
+                            "title": "Serbien – VSCO-Album",
                             "country": "Serbien",
                             "text": "Eine rote Straßenbahn, Oberleitungen und dahinter eine Kirche. Belgrads Alltagsbewegung und ältere Stadtsilhouette treffen in einem Bild zusammen.",
                             "medium": "Fotografie"
@@ -289,7 +289,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Bosnien - VSCO-Album",
+                            "title": "Bosnien und Herzegowina – VSCO-Album",
                             "country": "Bosnien und Herzegowina",
                             "text": "Ein grüner Traktor steht in einer schlichten Betongarage. Ein gewöhnlicher Arbeitsraum wird zum Bild des Landlebens zwischen zwei Einsätzen.",
                             "medium": "Fotografie"
@@ -340,7 +340,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Kroatien - VSCO-Album",
+                            "title": "Kroatien – VSCO-Album",
                             "country": "Kroatien",
                             "text": "Tagsüber Sonnenschirme am Strand, nachts Splits steinerne Türme und Feuerwerk. Der Adriasommer wechselt die Stimmung, aber behält seine Energie.",
                             "medium": "Fotografie"
@@ -393,7 +393,7 @@
                             "medium": "Photography"
                         },
                         "de": {
-                            "title": "Deutschland - VSCO-Album",
+                            "title": "Deutschland – VSCO-Album",
                             "country": "Deutschland",
                             "text": "Eine Katze in Eppstein, Frankfurt bei Nacht, grüne Ortsränder und ein Blick durch die Blumen. Hessen, von der Straße und von zu Hause aus gesehen.",
                             "medium": "Fotografie"
@@ -474,7 +474,7 @@
                             "medium": "Tattoo"
                         },
                         "de": {
-                            "title": "Tätowierungen — Meine lebendige Leinwand",
+                            "title": "Tätowierungen – meine lebendige Leinwand",
                             "country": "Deutschland",
                             "text": "Persönliche Comic-, geometrische und lebensgeschichtliche Tattoos.",
                             "medium": "Tätowierung"
@@ -630,7 +630,7 @@
                             "medium": "Pinterest"
                         },
                         "de": {
-                            "title": "Pinterest — Visuelle Inspiration",
+                            "title": "Pinterest – visuelle Inspiration",
                             "country": "Digitale Sammlung",
                             "text": "Ein persönliches Archiv visueller Ideen, Referenzen und kreativer Inspiration.",
                             "medium": "Pinterest"
@@ -733,7 +733,7 @@
                     "category_german": "German"
                 },
                 "de": {
-                    "title": "Lieblings-{{Educators / YouTuber}}",
+                    "title": "Lieblings-{{Lehrende und YouTuber}}",
                     "category_all": "Alle",
                     "category_practical": "Praktisch",
                     "category_theoretical": "Theoretisch",

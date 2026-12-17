@@ -96,20 +96,20 @@
                             ]
                         },
                         "de": {
-                            "title": "Computer Engineering",
-                            "level": "Erasmus+ Austausch",
+                            "title": "Technische Informatik",
+                            "level": "Erasmus+-Austausch",
                             "institution": "International Balkan University (IBU)",
                             "country": "Skopje, Nordmazedonien",
                             "list": [
                                 "Erasmus+-Austauschsemester an der IBU",
-                                "Kurse und Praxisprojekte in Computer Engineering",
+                                "Kurse und Praxisprojekte in technischer Informatik",
                                 "Teamarbeit und Präsentationen im internationalen Umfeld",
                                 "ECTS-Punkte an der THM anrechenbar"
                             ],
                             "tags": [
                                 "Erasmus+",
                                 "Austausch",
-                                "Computer Engineering"
+                                "Technische Informatik"
                             ]
                         },
                         "hr": {
@@ -263,7 +263,8 @@
                             "list": [
                                 "Degree in progress at Technische Hochschule Mittelhessen",
                                 "Software development",
-                                "Engineering methods and problem-solving"
+                                "Engineering methods and problem-solving",
+                        "Bachelor thesis: automation of data and integration processes in qualification management (TCmanager as reference system)"
                             ],
                             "tags": [
                                 "Current Studies",
@@ -273,12 +274,13 @@
                         "de": {
                             "title": "Ingenieurinformatik",
                             "level": "Bachelor of Science (B.Sc.)",
-                            "institution": "Technische Hochschule Mittelhessen - THM",
+                            "institution": "Technische Hochschule Mittelhessen (THM)",
                             "country": "Gießen, Deutschland",
                             "list": [
                                 "Laufendes Studium an der Technischen Hochschule Mittelhessen",
                                 "Schwerpunkt Softwareentwicklung",
-                                "Ingenieurmethoden und systematisches Problemlösen"
+                                "Ingenieurmethoden und systematisches Problemlösen",
+                        "Bachelorarbeit: Automatisierung von Daten- und Integrationsprozessen im Qualifizierungsmanagement (TCmanager als Referenzsystem)"
                             ],
                             "tags": [
                                 "Aktuelles Studium",
@@ -661,10 +663,6 @@
                         "fill": "white",
                         "fillLight": "white"
                     },
-                    "date": {
-                        "year": 2026,
-                        "month": 12
-                    },
                     "link": {
                         "href": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
                         "tooltipString": "open_website"
@@ -672,19 +670,19 @@
                     "locales": {
                         "en": {
                             "title": "{{CCNA}} Certification",
-                            "text": "Preparing for the Cisco CCNA exam with a target date of December 2026, focused on network fundamentals, security, and automation."
+                            "text": "Preparing for the Cisco CCNA exam, focused on network fundamentals, security, and automation."
                         },
                         "de": {
                             "title": "{{CCNA}}-Zertifikat",
-                            "text": "Vorbereitung auf die Cisco-CCNA-Prüfung mit geplantem Termin im Dezember 2026; Schwerpunkt auf Netzwerkgrundlagen, Sicherheit und Automatisierung."
+                            "text": "Vorbereitung auf die Cisco-CCNA-Prüfung; Schwerpunkte sind Netzwerkgrundlagen, Sicherheit und Automatisierung."
                         },
                         "hr": {
                             "title": "{{CCNA}} certifikat",
-                            "text": "Pripremam se za Cisco CCNA ispit s planiranim rokom u prosincu 2026., s fokusom na mrežne osnove, sigurnost i automatizaciju."
+                            "text": "Pripremam se za Cisco CCNA ispit, s fokusom na mrežne osnove, sigurnost i automatizaciju."
                         },
                         "tr": {
                             "title": "{{CCNA}} sertifikasi",
-                            "text": "Aralık 2026 hedefli Cisco CCNA sınavına hazırlanıyorum; odak alanlarım ağ temelleri, güvenlik ve otomasyon."
+                            "text": "Cisco CCNA sınavına hazırlanıyorum; odak alanlarım ağ temelleri, güvenlik ve otomasyon."
                         }
                     }
                 }

@@ -306,8 +306,9 @@ function getEducationCertificationMeta(itemWrapper) {
             tone: "ccna",
             issuer: "Cisco",
             focus: "Networking",
-            dateFallback: "December <strong>2026</strong>",
-            dateCompactFallback: "12/<strong>2026</strong>"
+            dateLabel: "Status",
+            dateFallback: "In preparation",
+            dateCompactFallback: "In preparation"
         }
     }
 

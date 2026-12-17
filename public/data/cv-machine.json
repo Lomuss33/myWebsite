@@ -1,10 +1,10 @@
 {
     "name": "Lovro Musić",
     "alternateName": "Lovro Music",
-    "jobTitle": "Engineering Computer Science Student | Automation & IT Professional",
-    "jobTitleDe": "Student der Ingenieurinformatik | Automatisierungs- und IT-Fachkraft",
-    "description": "Engineering Computer Science student with hands-on experience in industrial automation, IT support, hardware production, and technical writing. Currently studying at THM after an Erasmus+ semester at IBU and building a portfolio across software, hardware, and infrastructure projects.",
-    "descriptionDe": "Student der Ingenieurinformatik mit Praxiserfahrung in Industrieautomatisierung, IT-Support, Hardwareproduktion und technischer Dokumentation. Aktuell Studium an der THM nach einem Erasmus+-Semester an der IBU sowie ein Portfolio aus Software-, Hardware- und Infrastrukturprojekten.",
+    "jobTitle": "Engineering Informatics Student · Automation Technician · Digital Learning at DB InfraGO",
+    "jobTitleDe": "Student der Ingenieurinformatik · Elektroniker für Automatisierungstechnik · Digitale Lernsysteme bei DB InfraGO",
+    "description": "Engineering informatics student at THM Gießen and trained automation technician, working on digital learning and qualification systems at DB InfraGO. AEVO-certified trainer heading toward vocational-school teaching; creator of GermanCro, a type-to-learn German trainer for Croatian speakers.",
+    "descriptionDe": "Student der Ingenieurinformatik an der THM Gießen und ausgebildeter Elektroniker für Automatisierungstechnik; tätig im Bereich digitale Lern- und Qualifizierungssysteme bei DB InfraGO. AEVO-Ausbilder auf dem Weg in den Berufsschuldienst und Entwickler von GermanCro, einem Deutsch-Trainer für kroatischsprachige Lernende.",
     "url": "https://lovro-music.de/",
     "cvUrl": "https://lovro-music.de/cv/",
     "sameAs": [
@@ -134,12 +134,12 @@
             "bullets": [
                 "Focus areas: network architecture, embedded design, and Industry 4.0",
                 "Foundation building across electrical engineering and computer science",
-                "Planned thesis topic to be defined"
+                "Bachelor thesis: automation of data and integration processes in qualification management, with TCmanager as a reference system"
             ],
             "bulletsDe": [
                 "Schwerpunkte: Netzwerkarchitektur, Embedded Design und Industrie 4.0",
                 "Fundamentaufbau in Elektrotechnik und Informatik",
-                "Geplante Abschlussarbeit: Thema noch offen"
+                "Bachelorarbeit: Automatisierung von Daten- und Integrationsprozessen im Qualifizierungsmanagement, mit TCmanager als Referenzsystem"
             ]
         },
         {
@@ -215,7 +215,7 @@
         {
             "id": "inlingua-2024",
             "title": "Office 365 Project Developer",
-            "titleDe": "Office 365 Projektentwickler",
+            "titleDe": "Office-365-Projektentwickler",
             "institution": "inlingua",
             "location": "Remote",
             "startDate": "2024-11",
@@ -237,7 +237,7 @@
         {
             "id": "tci-2024",
             "title": "Working Student in Computer Service",
-            "titleDe": "Werkstudent im Computer-Service",
+            "titleDe": "Werkstudent im Computerservice",
             "institution": "TCI – Gesellschaft für technische Informatik GmbH",
             "location": "Gießen, DE",
             "startDate": "2024-01",
@@ -259,7 +259,7 @@
         {
             "id": "tipwin-2022",
             "title": "IT Support Technician",
-            "titleDe": "IT-Support Techniker",
+            "titleDe": "IT-Support-Techniker",
             "institution": "Tipwin Limited",
             "location": "Frankfurt am Main, DE",
             "startDate": "2022-09",
@@ -306,8 +306,8 @@
     "certifications": [
         {
             "name": "AEVO Certification",
-            "status": "in_preparation",
-            "statusLabel": "Incoming",
+            "status": "earned",
+            "statusLabel": "Earned",
             "targetDate": "2026-09",
             "issuer": "IHK",
             "url": "https://www.frankfurt-main.ihk.de/aus-und-weiterbildung/weiterbildung/weiterbildungspruefungen/weiterbildungspruefungen-von-a-bis-z/a-z-liste/ausbildereignung-pruefung-5189130"
@@ -315,8 +315,7 @@
         {
             "name": "CCNA Certification",
             "status": "in_preparation",
-            "statusLabel": "Incoming",
-            "targetDate": "2026-06",
+            "statusLabel": "In preparation",
             "issuer": "Cisco",
             "url": ""
         }

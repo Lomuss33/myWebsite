@@ -17,7 +17,7 @@
     },
     "templateSettings": {
         "animatedCursorEnabled": true,
-        "defaultLanguageId": "en",
+        "defaultLanguageId": "de",
         "defaultThemeId": "dark",
         "fullscreenEnabled": true,
         "showSpinnerOnThemeChange": false
@@ -87,7 +87,7 @@
     "consoleMessageForDevelopers": {
         "title": {
             "en": "🖥️ Hey there, fellow developer!",
-            "de": "🖥️ Hallo, mitentwickler!",
+            "de": "🖥️ Hallo, Mitentwickler!",
             "hr": "🖥️ Pozdrav, dragi programeru!",
             "tr": "🖥️ Merhaba, sevgili geliştirici!"
         },
@@ -105,7 +105,7 @@
             {
                 "description": {
                     "en": "Like what you see? Let's connect!",
-                    "de": "Gefällt dir, was du siehst? Lass uns verbinden!",
+                    "de": "Gefällt dir, was du siehst? Lass uns vernetzen!",
                     "hr": "Sviđa ti se što vidiš? Povežimo se!",
                     "tr": "Beğendin mi? Bağlanalım!"
                 },

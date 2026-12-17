@@ -13,7 +13,7 @@
         "title_short_nav": "Hardware",
         "title_short_tooltip": "Physische Projekte",
         "title_long_prefix": "Gebaut mit Werkzeugen, Geduld und Präzision",
-        "title_long": "Hier sind {{meine Siliziume}}"
+        "title_long": "Hier sind {{meine Silizium-Schätze}}"
       },
       "hr": {
         "title_short": "Hardver i izrada",
@@ -112,7 +112,7 @@
               ]
             },
             "de": {
-              "title": "Selbstgebaute Proxmox-Homelab",
+              "title": "Selbstgebautes Proxmox-Homelab",
               "text": "Enterprise-ähnliches Homelab auf Basis von Proxmox VE mit virtualisierten Diensten für Monitoring, Tunneling, Backups und interne Infrastruktur. Containerisierte Services, sicherer Fernzugriff, Metrik-Erfassung, Alarmierung und Netzwerksegmentierung als persönliches Infrastruktur-Labor.",
               "tags": [
                 "Proxmox",
@@ -182,7 +182,7 @@
               ]
             },
             "de": {
-              "title": "VPS Fortgeschrittenes Materialsortierungssystem",
+              "title": "Fortgeschrittenes VPS-Materialsortiersystem",
               "text": "Industrielles Förderbandautomatisierungsprojekt mit Verbindungsprogrammierter Steuerung (VPS) für präzise Materialsortierung mit optischer Erkennung und mechanischer Trennung.",
               "tags": [
                 "Industrieautomatisierung",
@@ -445,8 +445,8 @@
               ]
             },
             "de": {
-              "title": "Tri-Standort Smart-Home-System",
-              "text": "Integriertes Smart-Home-Ökosystem an drei Standorten (Tomislavgrad, Kelkheim, Giessen) mit synchronisierten Steuerungen, Fernüberwachung und automatisierten Routinen.",
+              "title": "Smart-Home-System an drei Standorten",
+              "text": "Integriertes Smart-Home-Ökosystem an drei Standorten (Tomislavgrad, Kelkheim, Gießen) mit synchronisierten Steuerungen, Fernüberwachung und automatisierten Routinen.",
               "tags": [
                 "Smart Home",
                 "Multi-Standort",
@@ -507,7 +507,7 @@
                 "Gaming",
                 "Custom PC",
                 "High-Performance",
-                "Adwanced Cooling"
+                "Advanced Cooling"
               ]
             },
             "de": {
@@ -577,8 +577,8 @@
               ]
             },
             "de": {
-              "title": "Custom-Elektrofahrrad",
-              "text": "Custom-Elektrofahrrad mit 504-Wh-Akku (36 V, 14 Ah), 6061-Aluminiumrahmen, 29-Zoll-Reifen, hydraulischen Scheibenbremsen und SHIMANO-DEORE-10-Gang-Antrieb.",
+              "title": "Individuell gebautes Elektrofahrrad",
+              "text": "Individuell gebautes Elektrofahrrad mit 504-Wh-Akku (36 V, 14 Ah), 6061-Aluminiumrahmen, 29-Zoll-Reifen, hydraulischen Scheibenbremsen und SHIMANO-DEORE-10-Gang-Antrieb.",
               "tags": [
                 "E-Bike",
                 "Nachhaltige Mobilität",

@@ -94,7 +94,7 @@
                 "faIcon": "fa-brands fa-github"
               },
               {
-                "href": "https://lomuss33.github.io/GermanCro/",
+                "href": "https://germancro.live",
                 "tooltipString": "open_website",
                 "faIcon": "fa-solid fa-globe"
               }
@@ -105,8 +105,8 @@
           },
           "locales": {
             "en": {
-              "title": "GermanCro - Language Learning Tool",
-              "text": "Personal project for learning German through English and Croatian, featuring translation tools, quizzes, and interactive language exercises for effective and fun learning.",
+              "title": "GermanCro – German Trainer for Croatian Speakers",
+              "text": "Type-to-learn German trainer for Croatian and English speakers: 1,059 cards across 15 topics, live character-by-character feedback, and professional vocabulary for IT and workplace German. Live at germancro.live; 35 stars on GitHub.",
               "tags": [
                 "Language Learning",
                 "German",
@@ -116,8 +116,8 @@
               ]
             },
             "de": {
-              "title": "GermanCro - Language Learning Tool",
-              "text": "Persönliches Projekt zum Deutschlernen über Englisch und Kroatisch mit Übersetzungs-Tools, Quizzen und interaktiven Sprachübungen für effektives und unterhaltsames Lernen.",
+              "title": "GermanCro – German Trainer for Croatian Speakers",
+              "text": "Deutsch-Trainer für kroatisch- und englischsprachige Lernende: Man tippt die deutsche Antwort und bekommt sofort Rückmeldung zu jedem Zeichen. 1.059 Karten in 15 Themenbereichen, darunter Fachvokabular für IT und Arbeitswelt. Live unter germancro.live; 35 Sterne auf GitHub.",
               "tags": [
                 "Sprachlernen",
                 "Deutsch",
@@ -127,8 +127,8 @@
               ]
             },
             "hr": {
-              "title": "GermanCro - Language Learning Tool",
-              "text": "Osobni projekt za učenje njemačkog kroz engleski i hrvatski, s alatima za prijevod, kvizovima i interaktivnim vježbama za učinkovito i zabavno učenje.",
+              "title": "GermanCro – German Trainer for Croatian Speakers",
+              "text": "Trener njemačkog za hrvatske i engleske govornike: odgovor se upisuje na njemačkom uz trenutnu povratnu informaciju za svaki znak. 1.059 kartica u 15 tema, uključujući stručni vokabular za IT i poslovni njemački. Uživo na germancro.live; 35 zvjezdica na GitHubu.",
               "tags": [
                 "Učenje jezika",
                 "Njemački",
@@ -138,8 +138,8 @@
               ]
             },
             "tr": {
-              "title": "GermanCro - Language Learning Tool",
-              "text": "İngilizce ve Hırvatça aracılığıyla Almanca öğrenmeye yönelik kişisel proje. Çeviri araçları, testler ve etkileşimli dil alıştırmaları ile eğlenceli ve etkili öğrenme sunar.",
+              "title": "GermanCro – German Trainer for Croatian Speakers",
+              "text": "Hırvatça ve İngilizce konuşanlar için yazarak Almanca öğrenme uygulaması: 15 konuda 1.059 kart, karakter karakter anlık geri bildirim ve BT ile iş Almancası için mesleki kelime bilgisi. germancro.live adresinde yayında; GitHub’da 35 yıldız.",
               "tags": [
                 "Dil Öğrenme",
                 "Almanca",
@@ -542,7 +542,7 @@
           },
           "locales": {
             "en": {
-              "title": "This Portfolio Website",
+              "title": "Diese Portfolio-Website",
               "text": "Personal portfolio website presenting my projects, background, and experience in a clear and structured way.",
               "tags": [
                 "Portfolio",
@@ -551,7 +551,7 @@
               ]
             },
             "de": {
-              "title": "This Portfolio Website",
+              "title": "Diese Portfolio-Website",
               "text": "Persönliche Portfolio-Website, die meine Projekte, meinen Hintergrund und meine Erfahrung klar und strukturiert präsentiert.",
               "tags": [
                 "Portfolio",
@@ -560,7 +560,7 @@
               ]
             },
             "hr": {
-              "title": "This Portfolio Website",
+              "title": "Diese Portfolio-Website",
               "text": "Osobna portfolio web stranica koja jasno i pregledno predstavlja moje projekte, iskustvo i pozadinu.",
               "tags": [
                 "Portfolio",
@@ -569,7 +569,7 @@
               ]
             },
             "tr": {
-              "title": "This Portfolio Website",
+              "title": "Diese Portfolio-Website",
               "text": "Projelerimi, geçmişimi ve deneyimimi açık ve düzenli şekilde sunan kişisel portfolyo web sitesi.",
               "tags": [
                 "Portfolyo",
@@ -594,7 +594,7 @@
         },
         "de": {
           "title": "Meine {{Software}}-Empfehlungen",
-          "description": "Programme und Dienste, für die ich wirklich dankbar bin - von starken Desktop-Apps bis zu nützlichen Websites und mobilen Helfern, die Arbeit, Lernen und Alltag angenehmer, schneller oder einfach schöner machen.",
+          "description": "Programme und Dienste, für die ich wirklich dankbar bin – von starken Desktop-Apps bis zu nützlichen Websites und mobilen Helfern, die Arbeit, Lernen und Alltag angenehmer, schneller oder einfach schöner machen.",
           "recommendation_group_online": "Meine {{Online-Tool}}-Empfehlungen",
           "recommendation_group_desktop": "Meine {{Desktop-Programm}}-Empfehlungen",
           "recommendation_group_mobile": "Meine {{Mobile-App}}-Empfehlungen"
@@ -654,7 +654,7 @@
               "text": "I group the sites I use into visual tiles, so frequent links take one click instead of a bookmark search."
             },
             "de": {
-              "title": "Browser-Startseiten Organisation",
+              "title": "Organisation der Browser-Startseite",
               "text": "Ich ordne häufig genutzte Websites als Kacheln. So öffne ich sie mit einem Klick, statt lange Lesezeichen zu durchsuchen."
             },
             "hr": {
@@ -934,7 +934,7 @@
               "text": "TradingView puts charts, indicators, and price alerts together, making market movements easier to follow and compare."
             },
             "de": {
-              "title": "Marktanalyse Plattform",
+              "title": "Marktanalyse-Plattform",
               "text": "TradingView bündelt Diagramme, Indikatoren und Kursalarme. So kann ich Marktbewegungen leichter verfolgen und vergleichen."
             },
             "hr": {
@@ -1004,7 +1004,7 @@
               "text": "DisplayFusion helps arrange windows across multiple monitors and automate repetitive screen tasks, keeping a large setup manageable."
             },
             "de": {
-              "title": "Multi-Monitor Steuerung",
+              "title": "Steuerung mehrerer Monitore",
               "text": "DisplayFusion ordnet Fenster auf mehreren Bildschirmen und automatisiert wiederkehrende Aufgaben – das hält ein großes Setup übersichtlich."
             },
             "hr": {
@@ -1459,7 +1459,7 @@
               "text": "AnkiDroid schedules flashcards for review over time, helping me remember facts for exams, languages, or everyday learning."
             },
             "de": {
-              "title": "Spaced-Repetition Lernen",
+              "title": "Lernen mit verteilten Wiederholungen",
               "text": "AnkiDroid plant Karteikarten-Wiederholungen über die Zeit und hilft mir, Wissen für Prüfungen, Sprachen und den Alltag zu behalten."
             },
             "hr": {
